@@ -1,14 +1,28 @@
-MONEY CORE - 100% offline. No internet, account or server is ever used.
-Everything (design, charts, data) is inside this folder.
+MONEY CORE - works offline. Google Drive backup is optional and needs internet only when it syncs.
 
 HOW TO USE
-1. Unzip the folder anywhere on your phone or computer.
-2. Open index.html with Chrome / Edge / Firefox. It works with airplane mode on.
-3. Your data is saved inside the browser on this device.
-   Use the same browser and the same file location every time.
+1. Open index.html in Chrome / Edge / Firefox. It works with airplane mode on.
+2. Your data is saved inside the browser on this device.
 
-IMPORTANT
-- Use History > Save backup every week. Clearing browser data erases records.
-- To get a home-screen icon like a real app, the folder must be opened from a
-  web address (https or localhost). Ask for the Android Studio version if you
-  want a real installable APK.
+AVAILABLE FUND
+- Today tab > "Add fund" = money you already have (cash, savings, deposit, gift).
+- Available fund = funds added + profit - spending - debt payments.
+- Today tab shows a full breakdown, plus what is left after the debts you still owe.
+
+EXCEL
+- History > Export to Excel creates sheets: Funds, Profit, Expenses, Debts, Debt payments.
+- History > Restore from Excel reads the same layout (row 1 = titles). Your current data is saved as an automatic copy first.
+
+AUTOMATIC BACKUP
+- On the phone: the last 5 copies are kept automatically (History tab). Restore with one tap.
+- Google Drive: after a one-time setup, every change is uploaded to MoneyBook-backup.json in your Drive.
+  If Google asks you to sign in again (about once an hour), tap anywhere or tap "Back up now".
+
+GOOGLE DRIVE SETUP (one time)
+1. Put this folder on a web address (Netlify Drop, GitHub Pages, Cloudflare Pages). Google sign-in does not work from a file.
+2. console.cloud.google.com > create project > APIs & Services > Library > enable "Google Drive API".
+3. OAuth consent screen: External, add your Gmail as a Test user.
+4. Credentials > Create credentials > OAuth client ID > Web application.
+   Authorized JavaScript origins = your app address (example https://myname.netlify.app), no slash at the end.
+5. Copy the Client ID, paste it in History > Google Drive backup, tap Connect.
+The app only sees its own backup file, not the rest of your Drive.

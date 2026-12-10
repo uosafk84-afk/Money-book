@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-m="dark" data-s="sci"><head><meta charset="utf-8"><title>My Money Book</title>
-<meta name="claude:search" content="A personal money book for daily and home expenses. Record daily profit and every purchase with a description, see the remaining balance, track debts by person, and follow a car-buying target that pays debts first. Mobile-friendly, works offline, amounts in AFN.">
+<meta name="claude:search" content="A personal money book for daily and home expenses. Record daily profit and every purchase with a description, see your available fund (add money you already have, profit in, spending out), back up automatically on the phone and to Google Drive, track debts by person, and follow a car-buying target that pays debts first. Mobile-friendly, works offline, amounts in AFN.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050816">
 <link rel="manifest" href="manifest.json">
@@ -81,17 +81,23 @@ header h1,header small{white-space:nowrap}header h1{font-size:17px;letter-spacin
 .it.sel .dl{display:inline-block}@media(hover:hover){.it:hover .dl{display:inline-block}}
 .dl.arm{background:var(--red);color:#fff}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--card);color:var(--tx);border:1px solid var(--bd);padding:10px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:.3s;z-index:60;font-size:13px;white-space:nowrap}#toast.on{opacity:1}
+details{margin-top:12px}summary{color:var(--ac);font-size:13px;font-weight:700;cursor:pointer}details ol{padding-left:20px;margin:8px 0;font-size:13px;color:var(--mut)}details li{margin-bottom:7px}details b{color:var(--tx)}.sn .it{padding:8px 0}.sn button{width:auto;padding:7px 14px;font-size:11px}
 </style></head><body><div id="splash"><span class="lg"></span><b>MONEY CORE</b><small>Daily · Home · Shop</small></div><main>
 <header><span class="lg lh"></span><div><h1>MONEY CORE</h1><small>Finance terminal</small></div><span id="net" class="net"></span><button class="tgl" id="tgl" onclick="flipMode()" aria-label="Switch light or dark">☀</button></header>
 <div id="home">
- <div class="card bal"><small>◈ Available funds</small><b id="bal"></b><small id="today"></small></div>
+ <div class="card bal"><small>◈ Available funds</small><b id="bal"></b><small id="ad" style="display:block;margin-bottom:4px"></small><small id="today"></small></div>
  <div class="qa" id="qa"></div>
  <div id="warn"></div>
  <div class="card"><h2>◈ This month</h2><div class="stats" id="ms"></div><div class="stats" id="ms2" style="grid-template-columns:repeat(4,1fr);margin-top:8px"></div></div>
+ <div class="card"><h2>◈ Available fund breakdown</h2><div id="fb"></div></div>
  <div class="card"><h2>◈ Last 7 days</h2><div id="ch"></div></div>
  <div class="card"><h2>▲ Income · today’s profit</h2>
   <div class="row"><input id="pa" type="number" inputmode="decimal" placeholder="Amount"><input id="pd" type="date"></div>
   <input id="pn" placeholder="Note (optional)"><button onclick="addP()">Add profit ▲</button></div>
+ <div class="card"><h2>＋ Add fund · money I already have</h2>
+  <div class="mut" style="margin:-4px 0 8px">Cash in hand, savings, a deposit or a gift. It is added to your available fund.</div>
+  <div class="row"><input id="fa" type="number" inputmode="decimal" placeholder="Amount"><input id="fd" type="date"></div>
+  <input id="fn" placeholder="Note (e.g. opening cash, salary, gift)"><button onclick="addF()">Add to available fund ＋</button></div>
  <div class="card"><h2>▼ Outgoing · I bought something</h2>
   <div class="row"><input id="ea" type="number" inputmode="decimal" placeholder="Amount"><input id="ed" type="date"></div>
   <input id="en" list="dsc" placeholder="What did you buy? (description)"><datalist id="dsc"></datalist>
@@ -102,9 +108,25 @@ header h1,header small{white-space:nowrap}header h1{font-size:17px;letter-spacin
 <div id="hist" class="hide">
  <div class="card"><h2>◈ Spending by category · this month</h2><div id="cats"></div></div>
  <div class="card"><h2>◉ Data archive</h2><div class="mut" style="margin:-4px 0 8px">Tap an entry to show its delete button.</div><div class="chips" id="fc"></div><input id="q" placeholder="Search description…" oninput="Q=this.value.toLowerCase();render()"><div id="hl"></div></div>
- <div class="card"><h2>Backup</h2><p class="mut">Your data stays on this device. Save a backup file now and then.</p>
-  <div class="row"><button class="g" onclick="exp()">Save backup</button><button class="g" onclick="imp.click()">Restore backup</button></div>
+ <div class="card"><h2>☁ Backup file</h2><p class="mut" id="bst" style="margin:-4px 0 8px"></p>
+  <div class="row"><button class="g" onclick="exp()">Save backup file</button><button class="g" onclick="imp.click()">Restore from file</button></div>
+  <div style="height:8px"></div><button onclick="shareBk()">Share backup to Google Drive app ↗</button><div class="mut" style="margin-top:6px">Opens your phone’s share sheet. Choose Drive and tap Save. No setup needed.</div>
+  <div style="height:12px"></div><div class="mut" style="margin-bottom:6px">Excel</div>
+  <div class="row"><button class="g" onclick="xout()">Export to Excel</button><button class="g" onclick="xl.click()">Restore from Excel</button></div>
+  <div class="mut" style="margin-top:6px">Excel sheets: Funds, Profit, Expenses, Debts, Debt payments. Row 1 is the title row. You can also type old records into a sheet and restore it.</div>
+  <input type="file" id="xl" class="hide" accept=".xlsx" onchange="xin(this)">
   <input type="file" id="imp" class="hide" accept=".json" onchange="rest(this)"></div>
+ <div class="card"><h2>⟳ Automatic backup on this phone</h2><div class="mut" style="margin:-4px 0 8px">The app saves the last 5 copies by itself (about once an hour after you change something, and always before an erase or restore). Use them if you delete something by mistake.</div><div id="sn" class="sn"></div></div>
+ <div class="card"><h2>☁ Google Drive backup</h2><div class="mut" id="gs" style="margin:-4px 0 10px"></div>
+  <div id="gset"><input id="gcid" placeholder="Paste your Google Client ID" autocomplete="off" oninput="gPre()"><button onclick="gConnect()">Connect Google Drive</button></div>
+  <div id="gact" class="hide"><button onclick="dBackup(true)">Back up now</button><div style="height:8px"></div><div class="row"><button class="g" onclick="arm(this,dRestore,'Tap again to restore')">Restore from Drive</button><button class="g" onclick="gOff()">Disconnect</button></div></div>
+  <details><summary>How to set up Google Drive (one time)</summary><ol>
+   <li><b>Put the app on a web address.</b> Google sign-in does not work when index.html is opened as a file. Upload the folder to a free host such as Netlify Drop, GitHub Pages or Cloudflare Pages and open that https link.</li>
+   <li>Go to <b>console.cloud.google.com</b>, create a project, then <b>APIs &amp; Services → Library → Google Drive API → Enable</b>.</li>
+   <li>Open <b>OAuth consent screen</b> (Google Auth Platform). Choose External, enter an app name and your email, and add your own Gmail as a <b>Test user</b>.</li>
+   <li><b>Credentials → Create credentials → OAuth client ID → Web application.</b> Under <b>Authorized JavaScript origins</b> add your app address (for example https://myname.netlify.app) with no slash at the end.</li>
+   <li>Copy the <b>Client ID</b> (ends with .apps.googleusercontent.com), paste it above and tap <b>Connect Google Drive</b>. Approve access.</li>
+  </ol><div class="mut">The app can only see its own file, MoneyBook-backup.json. Not your other Drive files.</div></details></div>
  <div class="card"><h2>⚙ Settings</h2><div class="mut">Appearance · mode</div><div class="chips" id="tm"></div><div class="mut">Appearance · style</div><div class="chips" id="ts"></div><div style="height:8px"></div><div class="mut">Currency name</div><input id="cur" placeholder="AFN"><button class="g" onclick="setCur()">Save currency</button><div style="height:14px"></div><button class="red" onclick="arm(this,wipe,'Tap again to ERASE ALL')">Erase all data</button></div>
 </div>
 <div id="debts" class="hide">
@@ -125,10 +147,11 @@ header h1,header small{white-space:nowrap}header h1{font-size:17px;letter-spacin
 </main>
 <nav><button class="on" onclick="tab('home',this)"><span>◉</span>Today</button><button onclick="tab('hist',this)"><span>☰</span>History</button><button onclick="tab('charts',this)"><span>◔</span>Charts</button><button onclick="tab('debts',this)"><span>⚠</span>Debts</button><button onclick="tab('car',this)"><span>✦</span>Car</button></nav><div id="toast"></div>
 <script>
-var S={p:[],e:[],d:[],car:{n:'',p:0}},K='moneybook1';
+var S={p:[],e:[],d:[],f:[],car:{n:'',p:0}},K='moneybook1';
 try{var r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(x){}
-S.e.forEach(function(x){if(x.c=='Daily')x.c='Personal'});
-function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}render()}
+S.e.forEach(function(x){if(x.c=='Daily')x.c='Personal'});S.f=S.f||[];
+function persist(){try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}}
+function save(){persist();render();sched()}
 var $=function(i){return document.getElementById(i)};
 function td(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function f(n){return Math.round(n).toLocaleString('en-US')+' '+(S.cur||'AFN')}
@@ -151,17 +174,20 @@ try{addEventListener('popstate',function(e){var st=e.state;
  history.replaceState({base:1},'');history.pushState({t:'home'},'')}catch(x){}
 function addP(){var a=+$('pa').value;if(!(a>0))return;S.p.push({id:uid(),a:a,dt:$('pd').value||td(),n:$('pn').value});$('pa').value=$('pn').value='';save()}
 function addE(){var a=+$('ea').value;if(!(a>0))return;S.e.push({id:uid(),a:a,dt:$('ed').value||td(),n:$('en').value||'Expense',c:$('ec').value});$('ea').value=$('en').value='';save()}
+function addF(){var a=+$('fa').value;if(!(a>0))return;S.f.push({id:uid(),a:a,dt:$('fd').value||td(),n:$('fn').value});$('fa').value=$('fn').value='';save();toast('Added to available fund')}
 function addD(){var a=+$('da').value,n=$('dn').value.trim();if(!(a>0)||!n)return;S.d.push({id:uid(),n:n,a:a,pay:[],due:$('dd').value});$('da').value=$('dn').value=$('dd').value='';save()}
 function payD(id){var el=$('pay'+id),a=+el.value;if(!(a>0))return;var d=S.d.find(function(x){return x.id==id});a=Math.min(a,left(d));if(a>0)d.pay.push({a:a,dt:td()});save()}
 function delD(id){S.d=S.d.filter(function(x){return x.id!=id});save()}
 function del(k,id){S[k]=S[k].filter(function(x){return x.id!=id});save()}
 function saveC(){S.car={n:$('cn').value,p:+$('cp').value||0};save()}
-function bal(){return sum(S.p)-sum(S.e)-S.d.reduce(function(s,d){return s+paid(d)},0)}
-function rows(dt){var a=S.p.filter(function(x){return (!dt||x.dt==dt)&&(dt||hit(x))}).map(function(x){return{k:'p',x:x}}).concat(S.e.filter(function(x){return (!dt||x.dt==dt)&&(dt||hit(x))}).map(function(x){return{k:'e',x:x}}));
+function owed(){return S.d.reduce(function(s,d){return s+left(d)},0)}
+function bal(){return sum(S.f)+sum(S.p)-sum(S.e)-S.d.reduce(function(s,d){return s+paid(d)},0)}
+function rows(dt){var ok=function(x){return (!dt||x.dt==dt)&&(dt||hit(x))};
+ var a=S.p.filter(ok).map(function(x){return{k:'p',x:x}}).concat(S.f.filter(ok).map(function(x){return{k:'f',x:x}}),S.e.filter(ok).map(function(x){return{k:'e',x:x}}));
  a.sort(function(m,n){return n.x.dt<m.x.dt?-1:n.x.dt>m.x.dt?1:0});
- return a.length?a.map(function(r){var x=r.x,p=r.k=='p';return '<div class="it" onclick="selRow(this)"><div>'+esc(p?(x.n||'Profit'):x.n)+'<div class="mut">'+x.dt+(p?'':' · '+tag(x.c))+'</div></div><div><span class="'+(p?'p">+':'e">−')+f(x.a)+'</span><button class="dl" onclick="event.stopPropagation();arm(this,function(){del(\''+(p?'p':'e')+'\','+x.id+')})">🗑</button></div></div>'}).join(''):'<div class="mut">Nothing yet.</div>'}
+ return a.length?a.map(function(r){var x=r.x,e=r.k=='e';return '<div class="it" onclick="selRow(this)"><div>'+esc(r.k=='p'?(x.n||'Profit'):r.k=='f'?(x.n||'Fund added'):x.n)+'<div class="mut">'+x.dt+(e?' · '+tag(x.c):r.k=='f'?' · <span class="tg" style="color:var(--ac);border-color:var(--ac)">Fund</span>':'')+'</div></div><div><span class="'+(e?'e">−':'p">+')+f(x.a)+'</span><button class="dl" onclick="event.stopPropagation();arm(this,function(){del(\''+r.k+'\','+x.id+')})">🗑</button></div></div>'}).join(''):'<div class="mut">Nothing yet.</div>'}
 function render(){
- var b=bal();$('bal').textContent=f(b);extras();
+ var b=bal(),ow=owed();$('bal').textContent=f(b);$('ad').textContent=ow>0?'After the '+f(ow)+' you still owe: '+f(b-ow):'';extras();
  var t=td(),tp=sum(S.p.filter(function(x){return x.dt==t})),te=sum(S.e.filter(function(x){return x.dt==t}));
  $('today').textContent='Today: profit '+f(tp)+' − expenses '+f(te)+' = '+f(tp-te);
  $('tl').innerHTML=rows(t);$('hl').innerHTML=rows();
@@ -188,11 +214,11 @@ var Q='',CATS=['Shop','Home','Personal','Other'],CC={Shop:'#12b5d8',Home:'#7c5cf
 function tag(c){var k=CC[c]||'#fff';return '<span class="tg" style="color:'+k+';border-color:'+k+'">'+esc(c||'')+'</span>'}
 function chips(){$('cc').innerHTML=CATS.map(function(c){return '<button type="button" class="ch'+($('ec').value==c?' on':'')+'" style="--c:'+CC[c]+'" onclick="$(\'ec\').value=\''+c+'\';chips()">'+c+'</button>'}).join('')}
 function flow(){
- var tp=sum(S.p),pt=S.d.reduce(function(s,d){return s+paid(d)},0),b=bal(),
+ var tp=sum(S.p)+sum(S.f),pt=S.d.reduce(function(s,d){return s+paid(d)},0),b=bal(),
  parts=CATS.map(function(c){return [c,sum(S.e.filter(function(x){return x.c==c})),CC[c]]}).concat([['Debts paid',pt,'#ff7a59'],['Left (balance)',Math.max(0,b),'#10c98a']]),
  tot=parts.reduce(function(s,p){return s+p[1]},0);
  if(!tot)return '<div class="mut">Add your profit and purchases to see where your money goes.</div>';
- return '<div class="mut">Total profit earned: <b>'+f(tp)+'</b>. Here is where it went:</div><div class="stack">'+parts.map(function(p){return p[1]>0?'<i style="flex:'+p[1]+';background:'+p[2]+'"></i>':''}).join('')+'</div>'+
+ return '<div class="mut">Total money in (funds + profit): <b>'+f(tp)+'</b>. Here is where it went:</div><div class="stack">'+parts.map(function(p){return p[1]>0?'<i style="flex:'+p[1]+';background:'+p[2]+'"></i>':''}).join('')+'</div>'+
  parts.map(function(p){return '<div class="it"><span><b style="color:'+p[2]+'">■</b> '+p[0]+'</span><span><b>'+f(p[1])+'</b> <span class="mut">'+Math.round(p[1]/tot*100)+'%</span></span></div>'}).join('')+(b<0?'<div class="e">You have spent more than you earned.</div>':'')}
 function donut(){
  var m=td().slice(0,7),ex=S.e.filter(function(x){return PER=='a'||x.dt.slice(0,7)==m}),ct=CATS.map(function(c){return sum(ex.filter(function(x){return x.c==c}))}),tot=ct.reduce(function(a,b){return a+b},0);
@@ -202,7 +228,7 @@ function donut(){
  ct.forEach(function(v,i){if(!v)return;var l=v/tot*C;sv+='<circle cx="60" cy="60" r="'+R+'" fill="none" stroke="'+CC[CATS[i]]+'" stroke-width="16" stroke-dasharray="'+l+' '+(C-l)+'" stroke-dashoffset="'+(-off)+'"/>';off+=l});
  sv+='</g><text x="60" y="58" text-anchor="middle" style="fill:var(--tx);font-size:11px;font-weight:700">'+Math.round(tot).toLocaleString('en-US')+'</text><text x="60" y="71" text-anchor="middle">spent</text></svg>';
  return btn+'<div style="text-align:center">'+sv+'</div>'+CATS.map(function(c,i){return '<div class="it"><span><b style="color:'+CC[c]+'">■</b> '+c+'</span><span><b>'+f(ct[i])+'</b> <span class="mut">'+Math.round(ct[i]/tot*100)+'%</span></span></div>'}).join('')}
-function series(){var ev={};S.p.forEach(function(x){ev[x.dt]=(ev[x.dt]||0)+x.a});S.e.forEach(function(x){ev[x.dt]=(ev[x.dt]||0)-x.a});var c=0;return Object.keys(ev).sort().map(function(d){c+=ev[d];return [new Date(d+'T00:00:00').getTime(),c]})}
+function series(){var ev={};S.p.forEach(function(x){ev[x.dt]=(ev[x.dt]||0)+x.a});S.f.forEach(function(x){ev[x.dt]=(ev[x.dt]||0)+x.a});S.e.forEach(function(x){ev[x.dt]=(ev[x.dt]||0)-x.a});var c=0;return Object.keys(ev).sort().map(function(d){c+=ev[d];return [new Date(d+'T00:00:00').getTime(),c]})}
 function recentNet(){var all=S.p.concat(S.e).map(function(x){return x.dt}).sort();if(!all.length)return 0;var days=Math.min(30,Math.max(1,Math.round((new Date(td())-new Date(all[0]))/864e5)+1)),fs=ds(new Date(Date.now()-29*864e5));return (sum(S.p.filter(function(x){return x.dt>=fs}))-sum(S.e.filter(function(x){return x.dt>=fs})))/days}
 function trend(target){
  var s=series(),now=Date.now();
@@ -223,12 +249,12 @@ function trend(target){
  g+='<polygon points="'+X(pts[0][0])+','+Y(0)+' '+line+' '+X(last[0])+','+Y(0)+'" fill="rgba(34,229,255,.12)"/><polyline points="'+line+'" fill="none" stroke="#12b5d8" stroke-width="2.5" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px #12b5d8)"/>';
  if(proj)g+='<line x1="'+X(proj[0][0])+'" y1="'+Y(proj[0][1])+'" x2="'+X(proj[1][0])+'" y2="'+Y(proj[1][1])+'" stroke="#7c5cff" stroke-width="2" stroke-dasharray="4 4"/>';
  g+='<circle cx="'+X(last[0])+'" cy="'+Y(last[1])+'" r="4" fill="#10c98a"/><text x="'+L+'" y="144">'+ds(new Date(t0)).slice(5)+'</text><text x="'+(W-R)+'" y="144" text-anchor="end">'+ds(new Date(t1)).slice(5)+'</text></svg>';
- return g+'<div class="mut"><span style="color:#12b5d8">━</span> saved (profit − spending)'+(target?' &nbsp;<span style="color:#7c5cff">╌</span> forecast &nbsp;<span style="color:#f59e0b">╌</span> target':'')+'</div>'+(eta?'<div style="margin-top:6px">'+eta+'</div>':'')}
+ return g+'<div class="mut"><span style="color:#12b5d8">━</span> saved (funds + profit − spending)'+(target?' &nbsp;<span style="color:#7c5cff">╌</span> forecast &nbsp;<span style="color:#f59e0b">╌</span> target':'')+'</div>'+(eta?'<div style="margin-top:6px">'+eta+'</div>':'')}
 function hit(x){return (!CF||x.c==CF)&&(!Q||((x.n||'')+' '+(x.c||'')).toLowerCase().indexOf(Q)>-1)}
 function ds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function setNet(){$('net').textContent=navigator.onLine?'● Online':'● Offline'}
 function setCur(){S.cur=$('cur').value.trim()||'AFN';save()}
-function wipe(){S={p:[],e:[],d:[],car:{n:'',p:0},th:S.th};save()}
+function wipe(){snap(true);S={p:[],e:[],d:[],f:[],car:{n:'',p:0},th:S.th,g:S.g};save()}
 function extras(){
  var t=td(),m=t.slice(0,7),mp=sum(S.p.filter(function(x){return x.dt.slice(0,7)==m})),me=sum(S.e.filter(function(x){return x.dt.slice(0,7)==m}));
  $('ms').innerHTML='<div><small>Profit</small><b class="p">'+f(mp)+'</b></div><div><small>Spent</small><b class="e">'+f(me)+'</b></div><div><small>Net</small><b>'+f(mp-me)+'</b></div>';
@@ -243,9 +269,9 @@ function extras(){
  chips();
  $('fc').innerHTML=['All'].concat(CATS).map(function(c){var on=(c=='All'&&!CF)||c==CF;return '<button type="button" class="ch'+(on?' on':'')+'" style="--c:'+(CC[c]||'#12b5d8')+'" onclick="CF=\''+(c=='All'?'':c)+'\';render()">'+c+'</button>'}).join('');
  $('fl').innerHTML=flow();$('dn2').innerHTML=donut();$('tr').innerHTML=trend(0);
- var ta=sum(S.d),cp0=S.car.p||0,tgt=ta+cp0,sv0=sum(S.p)-sum(S.e);
- $('cg').innerHTML=cp0?'<div class="mut">Saved so far (profit − spending): <b>'+f(sv0)+'</b> of <b>'+f(tgt)+'</b> ('+Math.max(0,Math.round(sv0/tgt*100))+'%)<br>Target = all debts '+f(ta)+' + car '+f(cp0)+'</div>'+trend(tgt):'<div class="mut">Enter your car price above to see the target graph.</div>';
- var T6=['Record every purchase the same day, so nothing is forgotten.','Pick Shop, Home or Personal each time to see where money really goes.','Pay small debts first to clear them faster.','Save a backup every week from History.','Check the Charts tab at the end of the month.','Set your car price to watch the target graph.'];
+ var ta=sum(S.d),cp0=S.car.p||0,tgt=ta+cp0,sv0=sum(S.f)+sum(S.p)-sum(S.e);
+ $('cg').innerHTML=cp0?'<div class="mut">Saved so far (funds + profit − spending): <b>'+f(sv0)+'</b> of <b>'+f(tgt)+'</b> ('+Math.max(0,Math.round(sv0/tgt*100))+'%)<br>Target = all debts '+f(ta)+' + car '+f(cp0)+'</div>'+trend(tgt):'<div class="mut">Enter your car price above to see the target graph.</div>';
+ var T6=['Record every purchase the same day, so nothing is forgotten.','Pick Shop, Home or Personal each time to see where money really goes.','Pay small debts first to clear them faster.','Connect Google Drive in History for automatic backups.','Check the Charts tab at the end of the month.','Set your car price to watch the target graph.'];
  $('tip').textContent='Tip: '+T6[Math.floor(Date.now()/864e5)%T6.length];
  var tpf=sum(S.p.filter(function(x){return x.dt==t})),tef=sum(S.e.filter(function(x){return x.dt==t}));
  $('qa').innerHTML=[['in','linear-gradient(160deg,#4ade80,#15803d)','<path d="M5 20v-5M11 20v-8M17 20v-11"/><path d="M4 9l5-4 4 3 7-5M16 3h4v4"/>','Income',sh(tpf)],['out','linear-gradient(160deg,#fb923c,#ea580c)','<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>','Spend',sh(tef)],['rec','linear-gradient(160deg,#38bdf8,#2563eb)','<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>','Records',S.p.length+S.e.length],['car','linear-gradient(160deg,#a78bfa,#7c3aed)','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>','Target',cp0?Math.max(0,Math.round(sv0/tgt*100))+'%':'Set']].map(function(a){return '<button type="button" style="--t:'+a[1]+'" onclick="qk(\''+a[0]+'\')"><svg viewBox="0 0 24 24">'+a[2]+'</svg>'+a[3]+'<small>'+a[4]+'</small></button>'}).join('');
@@ -253,14 +279,160 @@ function extras(){
  $('cur').value=S.cur||'';
  $('tm').innerHTML=[['dark','☾ Dark'],['light','☀ Light'],['auto','Auto']].map(function(a){return '<button type="button" class="ch'+(TH().m==a[0]?' on':'')+'" style="--c:var(--ac)" onclick="setTh(\'m\',\''+a[0]+'\')">'+a[1]+'</button>'}).join('');
  $('ts').innerHTML=[['sci','Sci-Fi'],['clean','Clean'],['ledger','Ledger']].map(function(a){return '<button type="button" class="ch'+(TH().s==a[0]?' on':'')+'" style="--c:var(--ac)" onclick="setTh(\'s\',\''+a[0]+'\')">'+a[1]+'</button>'}).join('');
+ var fa=sum(S.f),pa=sum(S.p),ea=sum(S.e),dp=S.d.reduce(function(s,d){return s+paid(d)},0),ow2=owed(),b2=bal();
+ $('fb').innerHTML=[['＋ Funds added',fa,'p'],['＋ Profit earned',pa,'p'],['− Spent',ea,'e'],['− Debts paid',dp,'e']].map(function(r){return '<div class="it"><span>'+r[0]+'</span><b class="'+r[2]+'">'+f(r[1])+'</b></div>'}).join('')+'<div class="it"><b>= Available fund</b><b>'+f(b2)+'</b></div>'+(ow2>0?'<div class="it"><span>− Debts still owed</span><b class="e">'+f(ow2)+'</b></div><div class="it"><b>= Free after debts</b><b class="'+(b2-ow2<0?'e':'p')+'">'+f(b2-ow2)+'</b></div>':'');
+ snUI();gui();
  applyTh();
- $('warn').innerHTML=(S.p.length+S.e.length>0&&(!S.lb||(Date.now()-new Date(S.lb))/864e5>14))?'<div class="card" style="border-color:var(--pk)"><span class="e">⚠ Backup recommended</span><div class="mut">Your data lives only on this device. Open History → Save backup.</div></div>':'';
+ $('warn').innerHTML=(S.p.length+S.e.length+S.f.length>0&&(!S.lb||(Date.now()-new Date(S.lb))/864e5>14)&&!(G().on&&G().last&&(Date.now()-new Date(G().last))/864e5<3))?'<div class="card" style="border-color:var(--pk)"><span class="e">⚠ Backup recommended</span><div class="mut">Your data lives only on this device. Open History → connect Google Drive or save a backup file.</div></div>':'';
 }
-function exp(){S.lb=td();try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='money-book-'+td()+'.json';a.click()}
-function rest(i){var fl=i.files[0];if(!fl)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(d.p&&d.e&&d.d){S=d;S.car=S.car||{n:'',p:0};save();toast('Backup restored')}else toast('Not a valid backup')}catch(x){toast('Not a valid backup')}};r.readAsText(fl)}
-$('pd').value=$('ed').value=td();
+function exp(){S.lb=td();try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bk()],{type:'application/json'}));a.download='money-book-'+td()+'.json';a.click()}
+function rest(i){var fl=i.files[0];if(!fl)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);toast(applyD(d)?'Backup restored':'Not a valid backup')}catch(x){toast('Not a valid backup')}};r.readAsText(fl)}
+
+
+/* ===== Excel export / import (no internet needed) ===== */
+var MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',CT=null;
+function crc(b){if(!CT){CT=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CT[n]=c>>>0}}var c=-1;for(var i=0;i<b.length;i++)c=CT[(c^b[i])&255]^(c>>>8);return (c^-1)>>>0}
+function zip(files){var enc=new TextEncoder(),parts=[],cd=[],off=0;
+ files.forEach(function(f){var nm=enc.encode(f[0]),d=enc.encode(f[1]),cr=crc(d);
+  var lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x800,true);lh.setUint16(12,0x21,true);lh.setUint32(14,cr,true);lh.setUint32(18,d.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,nm.length,true);
+  parts.push(new Uint8Array(lh.buffer),nm,d);
+  var ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x800,true);ch.setUint16(14,0x21,true);ch.setUint32(16,cr,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+  cd.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+d.length});
+ var cs=0;cd.forEach(function(x){cs+=x.length});
+ var e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob(parts.concat(cd,[new Uint8Array(e.buffer)]),{type:MIME})}
+async function unzip(buf){var dv=new DataView(buf),u=new Uint8Array(buf),i=buf.byteLength-22;
+ while(i>=0&&dv.getUint32(i,true)!=0x06054b50)i--;if(i<0)throw new Error('Not an Excel (.xlsx) file');
+ var n=dv.getUint16(i+10,true),p=dv.getUint32(i+16,true),out={},dec=new TextDecoder();
+ for(var k=0;k<n;k++){var m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),name=dec.decode(u.subarray(p+46,p+46+nl));
+  p+=46+nl+el+cl;if(!/\.xml$|\.rels$/.test(name))continue;
+  var ds0=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u.subarray(ds0,ds0+cs);
+  if(m==0)out[name]=dec.decode(raw);
+  else if(m==8){var st=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));out[name]=dec.decode(await new Response(st).arrayBuffer())}}
+ return out}
+function ex(s){return String(s==null?'':s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function shx(head,rows){var o='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="5" width="22" customWidth="1"/></cols><sheetData>';
+ [head].concat(rows).forEach(function(r,ri){o+='<row r="'+(ri+1)+'">';r.forEach(function(v,c){var ref=String.fromCharCode(65+c)+(ri+1);
+  o+=typeof v=='number'?'<c r="'+ref+'"><v>'+v+'</v></c>':'<c r="'+ref+'" t="inlineStr"'+(ri==0?' s="1"':'')+'><is><t xml:space="preserve">'+ex(v)+'</t></is></c>'});o+='</row>'});
+ return o+'</sheetData></worksheet>'}
+function xout(){var pay=[];S.d.forEach(function(d){d.pay.forEach(function(x){pay.push([d.n,x.dt,x.a])})});
+ var sh=[['Funds',['Date','Amount','Note'],S.f.map(function(r){return [r.dt,r.a,r.n||'']})],
+  ['Profit',['Date','Amount','Note'],S.p.map(function(r){return [r.dt,r.a,r.n||'']})],
+  ['Expenses',['Date','Amount','Description','Category'],S.e.map(function(r){return [r.dt,r.a,r.n||'',r.c||'Other']})],
+  ['Debts',['Person','Amount owed','Due date'],S.d.map(function(d){return [d.n,d.a,d.due||'']})],
+  ['Debt payments',['Person','Date','Amount'],pay]];
+ var X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',ct=X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>',
+  wb=X+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>',
+  rl=X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',files=[];
+ sh.forEach(function(s,i){var n=i+1;ct+='<Override PartName="/xl/worksheets/sheet'+n+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+  wb+='<sheet name="'+s[0]+'" sheetId="'+n+'" r:id="rId'+n+'"/>';rl+='<Relationship Id="rId'+n+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+n+'.xml"/>';
+  files.push(['xl/worksheets/sheet'+n+'.xml',shx(s[1],s[2])])});
+ rl+='<Relationship Id="rId99" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+ var st=X+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ var all=[['[Content_Types].xml',ct+'</Types>'],['_rels/.rels',X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],['xl/workbook.xml',wb+'</sheets></workbook>'],['xl/_rels/workbook.xml.rels',rl],['xl/styles.xml',st]].concat(files);
+ var a=document.createElement('a');a.href=URL.createObjectURL(zip(all));a.download='money-book-'+td()+'.xlsx';a.click();S.lb=td();persist();gui();toast('Excel file saved')}
+function xml(s){return new DOMParser().parseFromString(s,'application/xml')}
+function tx(el){var o='',t=el.getElementsByTagNameNS('*','t');for(var i=0;i<t.length;i++)if(!t[i].parentNode||t[i].parentNode.localName!='rPh')o+=t[i].textContent;return o}
+function colN(r){var m=/^[A-Z]+/.exec(r)[0],n=0;for(var i=0;i<m.length;i++)n=n*26+m.charCodeAt(i)-64;return n-1}
+function sheetRows(doc,ss){var rows=[],cs=doc.getElementsByTagNameNS('*','c');
+ for(var i=0;i<cs.length;i++){var c=cs[i],r=c.getAttribute('r'),t=c.getAttribute('t'),v=c.getElementsByTagNameNS('*','v')[0],val;
+  if(t=='inlineStr')val=tx(c);else if(!v)continue;else if(t=='s')val=ss[+v.textContent];else if(t=='b')val=v.textContent=='1';else if(t=='str'||t=='e')val=v.textContent;else val=+v.textContent;
+  var rn=+/\d+/.exec(r)[0]-1;(rows[rn]=rows[rn]||[])[colN(r)]=val}
+ return rows}
+function dOf(v){if(typeof v=='number'&&v>20000&&v<90000)return new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5).toISOString().slice(0,10);
+ v=String(v==null?'':v).trim();if(/^\d{4}-\d{2}-\d{2}/.test(v))return v.slice(0,10);var t=new Date(v);return isNaN(t)?td():ds(t)}
+function nm(v){var n=typeof v=='number'?v:parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(n)?n:0}
+function sv(v){return v==null?'':String(v).trim()}
+async function xin(inp){var fl=inp.files[0];inp.value='';if(!fl)return;
+ try{if(!window.DecompressionStream)throw new Error('This browser cannot read Excel files');
+  var z=await unzip(await fl.arrayBuffer()),T={},ss=[],SH={},i;
+  if(!z['xl/workbook.xml'])throw new Error('Not an Excel (.xlsx) file');
+  var rs=xml(z['xl/_rels/workbook.xml.rels']).getElementsByTagNameNS('*','Relationship');for(i=0;i<rs.length;i++)T[rs[i].getAttribute('Id')]=rs[i].getAttribute('Target');
+  if(z['xl/sharedStrings.xml']){var si=xml(z['xl/sharedStrings.xml']).getElementsByTagNameNS('*','si');for(i=0;i<si.length;i++)ss.push(tx(si[i]))}
+  var sh=xml(z['xl/workbook.xml']).getElementsByTagNameNS('*','sheet');
+  for(i=0;i<sh.length;i++){var tg=T[sh[i].getAttribute('r:id')];if(!tg)continue;tg=tg.replace(/^\//,'');if(tg.indexOf('xl/')!=0)tg='xl/'+tg;if(z[tg])SH[sh[i].getAttribute('name').toLowerCase()]=sheetRows(xml(z[tg]),ss)}
+  var get=function(n){return (SH[n]||[]).slice(1).filter(Boolean)},F=[],P=[],E=[],D=[];
+  get('funds').forEach(function(r){var a=nm(r[1]);if(a>0)F.push({id:uid(),a:a,dt:dOf(r[0]),n:sv(r[2])})});
+  get('profit').forEach(function(r){var a=nm(r[1]);if(a>0)P.push({id:uid(),a:a,dt:dOf(r[0]),n:sv(r[2])})});
+  get('expenses').forEach(function(r){var a=nm(r[1]);if(!(a>0))return;var c=CATS.filter(function(x){return x.toLowerCase()==sv(r[3]).toLowerCase()})[0]||'Other';E.push({id:uid(),a:a,dt:dOf(r[0]),n:sv(r[2])||'Expense',c:c})});
+  get('debts').forEach(function(r){var a=nm(r[1]),n=sv(r[0]);if(a>0&&n)D.push({id:uid(),n:n,a:a,pay:[],due:r[2]?dOf(r[2]):''})});
+  get('debt payments').forEach(function(r){var a=nm(r[2]),n=sv(r[0]).toLowerCase(),d=D.filter(function(x){return x.n.toLowerCase()==n})[0];if(d&&a>0)d.pay.push({a:a,dt:dOf(r[1])})});
+  if(!(F.length+P.length+E.length+D.length))throw new Error('No records found. Use the sheets Funds, Profit, Expenses, Debts');
+  if(!confirm('Replace ALL current records with this Excel file?\n\nFunds '+F.length+' · Profit '+P.length+' · Expenses '+E.length+' · Debts '+D.length+'\n\nA copy of your current data is saved first.'))return;
+  snap(true);S.f=F;S.p=P;S.e=E;S.d=D;save();toast('Restored from Excel')}
+ catch(x){toast(x.message||'Could not read this file')}}
+/* ===== Automatic backup + Google Drive ===== */
+var SK='moneybook1_snaps',SC='https://www.googleapis.com/auth/drive.file',FN='MoneyBook-backup.json',GT=null,GX=0,GF=0,GQ=null,LU='',BT=0;
+function G(){return S.g||(S.g={cid:'',on:0,fid:'',last:'',err:'',pend:0})}
+function bk(){var c={};for(var k in S)if(k!='g')c[k]=S[k];return JSON.stringify(c)}
+function empty(){return S.p.length+S.e.length+S.d.length+(S.f||[]).length==0}
+function snaps(){try{return JSON.parse(localStorage.getItem(SK)||'[]')}catch(x){return []}}
+function snapRaw(s){var a=snaps();a.push({t:Date.now(),d:s});a=a.slice(-5);try{localStorage.setItem(SK,JSON.stringify(a))}catch(x){}}
+function snap(force){if(empty())return;var a=snaps(),s=bk(),l=a[a.length-1];if(l&&(l.d==s||(!force&&Date.now()-l.t<36e5)))return;snapRaw(s)}
+function snUI(){var a=snaps(),h='';for(var i=a.length-1;i>=0;i--){var n=0;try{var d=JSON.parse(a[i].d);n=d.p.length+d.e.length+d.d.length+(d.f||[]).length}catch(x){}
+ h+='<div class="it"><div>'+new Date(a[i].t).toLocaleString()+'<div class="mut">'+n+' records</div></div><button class="g" onclick="arm(this,function(){rs('+i+')},\'Tap again\')">Restore</button></div>'}
+ $('sn').innerHTML=h||'<div class="mut">No automatic copies yet. The first one appears after you add a record.</div>'}
+function applyD(d){if(!(d&&d.p&&d.e&&d.d))return 0;snap(true);var g=S.g;S=d;S.car=S.car||{n:'',p:0};S.f=S.f||[];S.g=g;save();return 1}
+function rs(i){var a=snaps();if(!a[i])return;var d;try{d=JSON.parse(a[i].d)}catch(x){return toast('Copy is damaged')}if(applyD(d))toast('Automatic copy restored')}
+function shareBk(){var fn='money-book-'+td()+'.json',file;try{file=new File([bk()],fn,{type:'application/json'})}catch(x){}
+ if(file&&navigator.canShare&&navigator.canShare({files:[file]})){S.lb=td();persist();gui();navigator.share({files:[file],title:'Money Book backup'}).catch(function(){})}else toast('Sharing not supported here. Use Save backup file.')}
+function sched(){clearTimeout(BT);BT=setTimeout(autoBk,4000)}
+function autoBk(){if(empty())return;snap();snUI();var g=G();if(g.on&&g.cid)dBackup(false)}
+function gis(cb){if(window.google&&google.accounts&&google.accounts.oauth2)return cb();
+ if(location.protocol.indexOf('http')!=0)return cb('open the app from an https address');
+ if(!navigator.onLine)return cb('offline');
+ if(GQ){GQ.push(cb);return}GQ=[cb];
+ var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
+ s.onload=function(){var q=GQ;GQ=null;q.forEach(function(c){c()})};
+ s.onerror=function(){var q=GQ;GQ=null;q.forEach(function(c){c('could not load Google sign-in')})};document.head.appendChild(s)}
+function gPre(){if(/\.apps\.googleusercontent\.com$/.test($('gcid').value.trim()))gis(function(){})}
+function gtok(p,cb){if(GT&&Date.now()<GX-6e4)return cb(null,GT);
+ if(p===null)return cb('sign-in needed');
+ gis(function(er){if(er)return cb(er);
+  try{google.accounts.oauth2.initTokenClient({client_id:G().cid,scope:SC,prompt:p,
+   callback:function(r){if(r&&r.access_token){GT=r.access_token;GX=Date.now()+(+r.expires_in||3600)*1000;cb(null,GT)}else cb((r&&r.error)||'sign-in failed')},
+   error_callback:function(e){cb((e&&e.type)||'sign-in cancelled')}}).requestAccessToken()}catch(x){cb('Google sign-in unavailable')}})}
+function dReq(tok,url,o){o=o||{};o.headers=Object.assign({Authorization:'Bearer '+tok},o.headers||{});return fetch(url,o).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r})}
+function dFind(tok){var g=G();if(g.fid)return Promise.resolve(g.fid);
+ return dReq(tok,'https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent("name='"+FN+"' and trashed=false")+'&fields=files(id)&spaces=drive').then(function(r){return r.json()}).then(function(j){return j.files&&j.files[0]?j.files[0].id:''})}
+function dPut(tok,id,body){var bd='mbk'+Date.now(),meta=id?{}:{name:FN},
+ mp='--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+bd+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+bd+'--';
+ return dReq(tok,'https://www.googleapis.com/upload/drive/v3/files'+(id?'/'+id:'')+'?uploadType=multipart&fields=id',{method:id?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:mp}).then(function(r){return r.json()}).then(function(j){return j.id})}
+function dBackup(man){var g=G();if(!g.on||!g.cid)return;
+ if(empty()){if(man)toast('Nothing to back up yet');return}
+ var body=bk();if(!man&&body===LU)return;
+ if(!navigator.onLine){g.pend=1;g.err='offline';persist();gui();if(man)toast('Offline. Will sync when online');return}
+ gtok(man?'':null,function(er,tok){
+  if(er){g.pend=1;g.err=man?String(er):'';persist();gui();if(man)toast('Drive: '+er);return}
+  dFind(tok).then(function(id){
+   var pre=(!g.fid&&id)?dReq(tok,'https://www.googleapis.com/drive/v3/files/'+id+'?alt=media').then(function(r){return r.text()}).then(function(t){try{var d=JSON.parse(t);if(d.p&&d.e&&d.d&&t!==body)snapRaw(t)}catch(x){}}).catch(function(){}):Promise.resolve();
+   return pre.then(function(){return dPut(tok,id,body).catch(function(e){if(id&&/404/.test(e.message)){g.fid='';return dPut(tok,'',body)}throw e})})})
+  .then(function(id){g.fid=id;g.last=new Date().toISOString();g.pend=0;g.err='';LU=body;persist();gui();if(man)toast('Saved to Google Drive ✓')})
+  .catch(function(e){if(/401/.test(e.message))GT=null;g.pend=1;g.err=/403/.test(e.message)?'Drive access denied. Is the Drive API enabled?':String(e.message);persist();gui();if(man)toast('Drive: '+g.err)})})}
+function dRestore(){gtok('',function(er,tok){if(er)return toast('Drive: '+er);
+ dFind(tok).then(function(id){if(!id){toast('No backup found in Drive');return}
+  return dReq(tok,'https://www.googleapis.com/drive/v3/files/'+id+'?alt=media').then(function(r){return r.text()}).then(function(t){var d;try{d=JSON.parse(t)}catch(x){}G().fid=id;toast(applyD(d)?'Restored from Drive':'Not a valid backup')})})
+ .catch(function(e){toast('Drive: '+e.message)})})}
+function gConnect(){var id=$('gcid').value.trim();
+ if(!/\.apps\.googleusercontent\.com$/.test(id)){toast('Paste a valid Client ID');return}
+ if(location.protocol.indexOf('http')!=0){toast('Open the app from an https address first');return}
+ var g=G();g.cid=id;GT=null;
+ gtok('',function(er){if(er){toast('Drive: '+er);return}g.on=1;g.pend=0;g.err='';persist();gui();dBackup(true)})}
+function gOff(){var g=G();try{if(GT&&window.google)google.accounts.oauth2.revoke(GT,function(){})}catch(x){}GT=null;g.on=0;g.pend=0;g.err='';persist();gui();toast('Disconnected. Your file stays in Drive.')}
+function gui(){var g=G(),el=$('gs');if(!el)return;
+ var t=(!g.cid||!g.on)?'Not connected. Follow the one-time steps below.':g.pend?'⏳ Waiting to sync · '+(g.err||'will retry on your next tap'):'● Connected · backs up automatically after every change';
+ if(g.on&&g.last)t+='\nLast backup: '+new Date(g.last).toLocaleString();
+ el.style.whiteSpace='pre-line';el.textContent=t;
+ $('gset').classList.toggle('hide',!!g.on);$('gact').classList.toggle('hide',!g.on);
+ if(document.activeElement!==$('gcid'))$('gcid').value=g.cid||'';
+ $('bst').textContent=S.lb?'Last backup file saved on '+S.lb+'.':'No backup file saved yet. Your data lives on this device only.'}
+function gInit(){var g=G();if(!g.on)return;if(!g.last||(Date.now()-new Date(g.last))/36e5>20)g.pend=1;persist();if(navigator.onLine)gis(function(){})}
+document.addEventListener('click',function(){var g=S.g;if(g&&g.on&&g.pend&&!(GT&&Date.now()<GX-6e4)&&Date.now()-GF>12e4){GF=Date.now();gtok('none',function(er){if(!er)dBackup(false);else{g.err='tap “Back up now” to sign in';persist();gui()}})}},true);
+document.addEventListener('visibilitychange',function(){if(document.hidden){clearTimeout(BT);autoBk()}});
+addEventListener('online',function(){var g=G();if(g.on&&g.pend)dBackup(false)});
+$('pd').value=$('ed').value=$('fd').value=td();
 try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',applyTh)}catch(x){}
 setNet();addEventListener('online',setNet);addEventListener('offline',setNet);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(x){}
-render();
+gInit();render();
 try{if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0)navigator.serviceWorker.register('sw.js')}catch(x){}
 </script></body></html>
