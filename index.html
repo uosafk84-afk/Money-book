@@ -114,7 +114,7 @@ details{margin-top:12px}summary{color:var(--ac);font-size:13px;font-weight:700;c
   <div style="height:12px"></div><div class="mut" style="margin-bottom:6px">Excel</div>
   <div class="row"><button class="g" onclick="xout()">Export to Excel</button><button class="g" onclick="xl.click()">Restore from Excel</button></div>
   <div class="mut" style="margin-top:6px">Excel sheets: Funds, Profit, Expenses, Debts, Debt payments. Row 1 is the title row. You can also type old records into a sheet and restore it.</div>
-  <input type="file" id="xl" class="hide" accept=".xlsx" onchange="xin(this)">
+  <input type="file" id="xl" class="hide" onchange="xin(this)">
   <input type="file" id="imp" class="hide" accept=".json" onchange="rest(this)"></div>
  <div class="card"><h2>⟳ Automatic backup on this phone</h2><div class="mut" style="margin:-4px 0 8px">The app saves the last 5 copies by itself (about once an hour after you change something, and always before an erase or restore). Use them if you delete something by mistake.</div><div id="sn" class="sn"></div></div>
  <div class="card"><h2>☁ Google Drive backup</h2><div class="mut" id="gs" style="margin:-4px 0 10px"></div>
@@ -127,7 +127,7 @@ details{margin-top:12px}summary{color:var(--ac);font-size:13px;font-weight:700;c
    <li><b>Credentials → Create credentials → OAuth client ID → Web application.</b> Under <b>Authorized JavaScript origins</b> add your app address (for example https://myname.netlify.app) with no slash at the end.</li>
    <li>Copy the <b>Client ID</b> (ends with .apps.googleusercontent.com), paste it above and tap <b>Connect Google Drive</b>. Approve access.</li>
   </ol><div class="mut">The app can only see its own file, MoneyBook-backup.json. Not your other Drive files.</div></details></div>
- <div class="card"><h2>⚙ Settings</h2><div class="mut">Appearance · mode</div><div class="chips" id="tm"></div><div class="mut">Appearance · style</div><div class="chips" id="ts"></div><div style="height:8px"></div><div class="mut">Currency name</div><input id="cur" placeholder="AFN"><button class="g" onclick="setCur()">Save currency</button><div style="height:14px"></div><button class="red" onclick="arm(this,wipe,'Tap again to ERASE ALL')">Erase all data</button></div>
+ <div class="card"><h2>⚙ Settings</h2><div class="mut">Appearance · mode</div><div class="chips" id="tm"></div><div class="mut">Appearance · style</div><div class="chips" id="ts"></div><div style="height:8px"></div><div class="mut">Currency name</div><input id="cur" placeholder="AFN"><button class="g" onclick="setCur()">Save currency</button><div style="height:14px"></div><div class="mut" style="margin-bottom:10px">App version 10 · Excel import ready</div><button class="red" onclick="arm(this,wipe,'Tap again to ERASE ALL')">Erase all data</button></div>
 </div>
 <div id="debts" class="hide">
  <div class="card"><h2>⚠ Register a debt</h2><input id="dn" placeholder="Person I owe"><input id="da" type="number" inputmode="decimal" placeholder="Amount owed"><div class="mut">Due date (optional)</div><input id="dd" type="date"><button onclick="addD()">Save debt</button></div>
@@ -344,23 +344,27 @@ function dOf(v){if(typeof v=='number'&&v>20000&&v<90000)return new Date(Date.UTC
 function nm(v){var n=typeof v=='number'?v:parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(n)?n:0}
 function sv(v){return v==null?'':String(v).trim()}
 async function xin(inp){var fl=inp.files[0];inp.value='';if(!fl)return;
- try{if(!window.DecompressionStream)throw new Error('This browser cannot read Excel files');
+ try{if(/\.xls$/i.test(fl.name))throw new Error('This is the old .xls format. Open it in Excel and use Save As → .xlsx, then try again.');if(/\.csv$/i.test(fl.name))throw new Error('CSV is not supported. Open it in Excel and use Save As → .xlsx, then try again.');if(!window.DecompressionStream)throw new Error('This browser cannot read Excel files');
   var z=await unzip(await fl.arrayBuffer()),T={},ss=[],SH={},i;
   if(!z['xl/workbook.xml'])throw new Error('Not an Excel (.xlsx) file');
   var rs=xml(z['xl/_rels/workbook.xml.rels']).getElementsByTagNameNS('*','Relationship');for(i=0;i<rs.length;i++)T[rs[i].getAttribute('Id')]=rs[i].getAttribute('Target');
   if(z['xl/sharedStrings.xml']){var si=xml(z['xl/sharedStrings.xml']).getElementsByTagNameNS('*','si');for(i=0;i<si.length;i++)ss.push(tx(si[i]))}
   var sh=xml(z['xl/workbook.xml']).getElementsByTagNameNS('*','sheet');
   for(i=0;i<sh.length;i++){var tg=T[sh[i].getAttribute('r:id')];if(!tg)continue;tg=tg.replace(/^\//,'');if(tg.indexOf('xl/')!=0)tg='xl/'+tg;if(z[tg])SH[sh[i].getAttribute('name').toLowerCase()]=sheetRows(xml(z[tg]),ss)}
-  var get=function(n){return (SH[n]||[]).slice(1).filter(Boolean)},F=[],P=[],E=[],D=[];
-  get('funds').forEach(function(r){var a=nm(r[1]);if(a>0)F.push({id:uid(),a:a,dt:dOf(r[0]),n:sv(r[2])})});
-  get('profit').forEach(function(r){var a=nm(r[1]);if(a>0)P.push({id:uid(),a:a,dt:dOf(r[0]),n:sv(r[2])})});
-  get('expenses').forEach(function(r){var a=nm(r[1]);if(!(a>0))return;var c=CATS.filter(function(x){return x.toLowerCase()==sv(r[3]).toLowerCase()})[0]||'Other';E.push({id:uid(),a:a,dt:dOf(r[0]),n:sv(r[2])||'Expense',c:c})});
-  get('debts').forEach(function(r){var a=nm(r[1]),n=sv(r[0]);if(a>0&&n)D.push({id:uid(),n:n,a:a,pay:[],due:r[2]?dOf(r[2]):''})});
-  get('debt payments').forEach(function(r){var a=nm(r[2]),n=sv(r[0]).toLowerCase(),d=D.filter(function(x){return x.n.toLowerCase()==n})[0];if(d&&a>0)d.pay.push({a:a,dt:dOf(r[1])})});
-  if(!(F.length+P.length+E.length+D.length))throw new Error('No records found. Use the sheets Funds, Profit, Expenses, Debts');
+  var F=[],P=[],E=[],D=[],names=Object.keys(SH);
+  var tbl=function(keys,not){var n=names.filter(function(s){return keys.some(function(k){return s.indexOf(k)>-1})&&!(not&&s.indexOf(not)>-1)})[0];if(!n)return null;var r=SH[n].filter(Boolean);return r.length?{h:r[0],r:r.slice(1)}:null};
+  var ci=function(hd,al,def){for(var i=0;i<hd.length;i++){var t=sv(hd[i]).toLowerCase();for(var k=0;k<al.length;k++)if(t&&t.indexOf(al[k])>-1)return i}return def};
+  var money=function(t,out){if(!t)return;var di=ci(t.h,['date'],0),ai=ci(t.h,['amount','total','value'],1),ni=ci(t.h,['note','desc','detail','item','name'],2);t.r.forEach(function(r){var a=nm(r[ai]);if(a>0)out.push({id:uid(),a:a,dt:dOf(r[di]),n:sv(r[ni])})})};
+  var expn=function(t){if(!t)return;var di=ci(t.h,['date'],0),ai=ci(t.h,['amount','total','value'],1),ni=ci(t.h,['desc','item','note','detail','name','purchase'],2),cc=ci(t.h,['categ','type','purpose'],3);
+   t.r.forEach(function(r){var a=nm(r[ai]);if(!(a>0))return;var c=CATS.filter(function(x){return x.toLowerCase()==sv(r[cc]).toLowerCase()})[0]||'Other';E.push({id:uid(),a:a,dt:dOf(r[di]),n:sv(r[ni])||'Expense',c:c})})};
+  money(tbl(['fund','deposit']),F);money(tbl(['profit','income']),P);expn(tbl(['expens','spend','purchase','cost']));
+  var td2=tbl(['debt'],'pay');if(td2){var pi=ci(td2.h,['person','name','who'],0),ai2=ci(td2.h,['amount','owed','total'],1),du=ci(td2.h,['due'],2);td2.r.forEach(function(r){var a=nm(r[ai2]),n=sv(r[pi]);if(a>0&&n)D.push({id:uid(),n:n,a:a,pay:[],due:r[du]?dOf(r[du]):''})})}
+  var tp2=tbl(['payment','paid']);if(tp2){var qi=ci(tp2.h,['person','name','who'],0),qd=ci(tp2.h,['date'],1),qa=ci(tp2.h,['amount','paid'],2);tp2.r.forEach(function(r){var a=nm(r[qa]),n=sv(r[qi]).toLowerCase(),d=D.filter(function(x){return x.n.toLowerCase()==n})[0];if(d&&a>0)d.pay.push({a:a,dt:dOf(r[qd])})})}
+  if(!(F.length+P.length+E.length+D.length)&&names.length){var t0=SH[names[0]].filter(Boolean);if(t0.length>1&&ci(t0[0],['amount','total','value'],-1)>-1)expn({h:t0[0],r:t0.slice(1)})}
+  if(!(F.length+P.length+E.length+D.length))throw new Error('No records found.\n\nSheets in this file: '+(names.join(', ')||'none')+'\n\nUse sheets named Funds, Profit, Expenses, Debts, Debt payments, with a title row and the columns Date, Amount, Note (Expenses also: Category).');
   if(!confirm('Replace ALL current records with this Excel file?\n\nFunds '+F.length+' · Profit '+P.length+' · Expenses '+E.length+' · Debts '+D.length+'\n\nA copy of your current data is saved first.'))return;
   snap(true);S.f=F;S.p=P;S.e=E;S.d=D;save();toast('Restored from Excel')}
- catch(x){toast(x.message||'Could not read this file')}}
+ catch(x){alert(x.message||'Could not read this file')}}
 /* ===== Automatic backup + Google Drive ===== */
 var SK='moneybook1_snaps',SC='https://www.googleapis.com/auth/drive.file',FN='MoneyBook-backup.json',GT=null,GX=0,GF=0,GQ=null,LU='',BT=0;
 function G(){return S.g||(S.g={cid:'',on:0,fid:'',last:'',err:'',pend:0})}
