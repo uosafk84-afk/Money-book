@@ -77,6 +77,10 @@ nav button.on{color:var(--ac);background:var(--in);text-shadow:var(--tsg)}
 .qa small{font-size:10px;font-weight:600;opacity:.92;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ft{display:flex;align-items:center;gap:12px;margin:8px 2px 4px;color:var(--mut);font-size:12px}.ft .lg{width:40px;height:40px;border-radius:10px}.ft b{color:var(--tx)}
 header h1,header small{white-space:nowrap}header h1{font-size:17px;letter-spacing:.1em}header small{letter-spacing:.12em}
+.dl{width:auto;display:none;margin-left:8px;padding:3px 9px;font-size:12px;background:transparent;color:var(--red);border:1px solid var(--red);box-shadow:none;border-radius:20px;text-transform:none;letter-spacing:0}
+.it.sel .dl{display:inline-block}@media(hover:hover){.it:hover .dl{display:inline-block}}
+.dl.arm{background:var(--red);color:#fff}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--card);color:var(--tx);border:1px solid var(--bd);padding:10px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:.3s;z-index:60;font-size:13px;white-space:nowrap}#toast.on{opacity:1}
 </style></head><body><div id="splash"><span class="lg"></span><b>MONEY CORE</b><small>Daily · Home · Shop</small></div><main>
 <header><span class="lg lh"></span><div><h1>MONEY CORE</h1><small>Finance terminal</small></div><span id="net" class="net"></span><button class="tgl" id="tgl" onclick="flipMode()" aria-label="Switch light or dark">☀</button></header>
 <div id="home">
@@ -93,15 +97,15 @@ header h1,header small{white-space:nowrap}header h1{font-size:17px;letter-spacin
   <input id="en" list="dsc" placeholder="What did you buy? (description)"><datalist id="dsc"></datalist>
   <div class="mut">This spending is for:</div><input type="hidden" id="ec" value="Home"><div class="chips" id="cc"></div><div class="mut" style="margin-bottom:10px">Shop = business · Home = family &amp; house · Personal = just for you</div>
   <button class="red" onclick="addE()">Subtract expense ▼</button></div>
- <div class="card"><h2>◉ Today’s log</h2><div id="tl"></div></div>
+ <div class="card"><h2>◉ Today’s log</h2><div class="mut" style="margin:-4px 0 6px">Tap an entry to show its delete button.</div><div id="tl"></div></div>
 </div>
 <div id="hist" class="hide">
  <div class="card"><h2>◈ Spending by category · this month</h2><div id="cats"></div></div>
- <div class="card"><h2>◉ Data archive</h2><div class="chips" id="fc"></div><input id="q" placeholder="Search description…" oninput="Q=this.value.toLowerCase();render()"><div id="hl"></div></div>
+ <div class="card"><h2>◉ Data archive</h2><div class="mut" style="margin:-4px 0 8px">Tap an entry to show its delete button.</div><div class="chips" id="fc"></div><input id="q" placeholder="Search description…" oninput="Q=this.value.toLowerCase();render()"><div id="hl"></div></div>
  <div class="card"><h2>Backup</h2><p class="mut">Your data stays on this device. Save a backup file now and then.</p>
   <div class="row"><button class="g" onclick="exp()">Save backup</button><button class="g" onclick="imp.click()">Restore backup</button></div>
   <input type="file" id="imp" class="hide" accept=".json" onchange="rest(this)"></div>
- <div class="card"><h2>⚙ Settings</h2><div class="mut">Appearance · mode</div><div class="chips" id="tm"></div><div class="mut">Appearance · style</div><div class="chips" id="ts"></div><div style="height:8px"></div><div class="mut">Currency name</div><input id="cur" placeholder="AFN"><button class="g" onclick="setCur()">Save currency</button><div style="height:14px"></div><button class="red" onclick="wipe()">Erase all data</button></div>
+ <div class="card"><h2>⚙ Settings</h2><div class="mut">Appearance · mode</div><div class="chips" id="tm"></div><div class="mut">Appearance · style</div><div class="chips" id="ts"></div><div style="height:8px"></div><div class="mut">Currency name</div><input id="cur" placeholder="AFN"><button class="g" onclick="setCur()">Save currency</button><div style="height:14px"></div><button class="red" onclick="arm(this,wipe,'Tap again to ERASE ALL')">Erase all data</button></div>
 </div>
 <div id="debts" class="hide">
  <div class="card"><h2>⚠ Register a debt</h2><input id="dn" placeholder="Person I owe"><input id="da" type="number" inputmode="decimal" placeholder="Amount owed"><div class="mut">Due date (optional)</div><input id="dd" type="date"><button onclick="addD()">Save debt</button></div>
@@ -119,7 +123,7 @@ header h1,header small{white-space:nowrap}header h1{font-size:17px;letter-spacin
 </div>
 <div class="ft"><span class="lg"></span><div><b>Money Core</b> · 100% offline<br><span id="tip"></span></div></div>
 </main>
-<nav><button class="on" onclick="tab('home',this)"><span>◉</span>Today</button><button onclick="tab('hist',this)"><span>☰</span>History</button><button onclick="tab('charts',this)"><span>◔</span>Charts</button><button onclick="tab('debts',this)"><span>⚠</span>Debts</button><button onclick="tab('car',this)"><span>✦</span>Car</button></nav>
+<nav><button class="on" onclick="tab('home',this)"><span>◉</span>Today</button><button onclick="tab('hist',this)"><span>☰</span>History</button><button onclick="tab('charts',this)"><span>◔</span>Charts</button><button onclick="tab('debts',this)"><span>⚠</span>Debts</button><button onclick="tab('car',this)"><span>✦</span>Car</button></nav><div id="toast"></div>
 <script>
 var S={p:[],e:[],d:[],car:{n:'',p:0}},K='moneybook1';
 try{var r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(x){}
@@ -133,25 +137,35 @@ function sum(a){return a.reduce(function(s,x){return s+x.a},0)}
 function paid(d){return sum(d.pay)}
 function left(d){return Math.max(0,d.a-paid(d))}
 function uid(){return Date.now()+Math.random()}
-function tab(t,b){['home','hist','charts','debts','car'].forEach(function(x){$(x).classList.toggle('hide',x!=t)});
- document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('on')});b.classList.add('on')}
+var IDS=['home','hist','charts','debts','car'],cur='home',armed=0;
+function show(t){IDS.forEach(function(x){$(x).classList.toggle('hide',x!=t)});document.querySelectorAll('nav button').forEach(function(b,i){b.classList.toggle('on',IDS[i]==t)});cur=t;window.scrollTo(0,0)}
+function tab(t){if(t==cur)return;show(t);try{history.pushState({t:t},'')}catch(x){}}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on')},2200)}
+function selRow(el){var was=el.classList.contains('sel');document.querySelectorAll('.it.sel').forEach(function(x){x.classList.remove('sel')});if(!was)el.classList.add('sel')}
+function arm(b,fn,msg){if(b.dataset.a){fn();return}b.dataset.a=1;b.dataset.t=b.textContent;b.textContent=msg||'Delete?';b.classList.add('arm');setTimeout(function(){delete b.dataset.a;b.textContent=b.dataset.t;b.classList.remove('arm')},3000)}
+try{document.addEventListener('click',function(e){if(!e.target.closest('.it'))document.querySelectorAll('.it.sel').forEach(function(x){x.classList.remove('sel')})})}catch(x){}
+try{addEventListener('popstate',function(e){var st=e.state;
+ if(st&&st.t){show(st.t);return}
+ if(armed&&Date.now()-armed<2500){history.back();return}
+ armed=Date.now();toast('Press back again to exit');show('home');history.pushState({t:'home'},'')});
+ history.replaceState({base:1},'');history.pushState({t:'home'},'')}catch(x){}
 function addP(){var a=+$('pa').value;if(!(a>0))return;S.p.push({id:uid(),a:a,dt:$('pd').value||td(),n:$('pn').value});$('pa').value=$('pn').value='';save()}
 function addE(){var a=+$('ea').value;if(!(a>0))return;S.e.push({id:uid(),a:a,dt:$('ed').value||td(),n:$('en').value||'Expense',c:$('ec').value});$('ea').value=$('en').value='';save()}
 function addD(){var a=+$('da').value,n=$('dn').value.trim();if(!(a>0)||!n)return;S.d.push({id:uid(),n:n,a:a,pay:[],due:$('dd').value});$('da').value=$('dn').value=$('dd').value='';save()}
 function payD(id){var el=$('pay'+id),a=+el.value;if(!(a>0))return;var d=S.d.find(function(x){return x.id==id});a=Math.min(a,left(d));if(a>0)d.pay.push({a:a,dt:td()});save()}
-function delD(id){if(confirm('Delete this debt and its payments?')){S.d=S.d.filter(function(x){return x.id!=id});save()}}
+function delD(id){S.d=S.d.filter(function(x){return x.id!=id});save()}
 function del(k,id){S[k]=S[k].filter(function(x){return x.id!=id});save()}
 function saveC(){S.car={n:$('cn').value,p:+$('cp').value||0};save()}
 function bal(){return sum(S.p)-sum(S.e)-S.d.reduce(function(s,d){return s+paid(d)},0)}
 function rows(dt){var a=S.p.filter(function(x){return (!dt||x.dt==dt)&&(dt||hit(x))}).map(function(x){return{k:'p',x:x}}).concat(S.e.filter(function(x){return (!dt||x.dt==dt)&&(dt||hit(x))}).map(function(x){return{k:'e',x:x}}));
  a.sort(function(m,n){return n.x.dt<m.x.dt?-1:n.x.dt>m.x.dt?1:0});
- return a.length?a.map(function(r){var x=r.x,p=r.k=='p';return '<div class="it"><div>'+esc(p?(x.n||'Profit'):x.n)+'<div class="mut">'+x.dt+(p?'':' · '+tag(x.c))+'</div></div><div><span class="'+(p?'p">+':'e">−')+f(x.a)+'</span><button class="x" onclick="del(\''+(p?'p':'e')+'\','+x.id+')">✕</button></div></div>'}).join(''):'<div class="mut">Nothing yet.</div>'}
+ return a.length?a.map(function(r){var x=r.x,p=r.k=='p';return '<div class="it" onclick="selRow(this)"><div>'+esc(p?(x.n||'Profit'):x.n)+'<div class="mut">'+x.dt+(p?'':' · '+tag(x.c))+'</div></div><div><span class="'+(p?'p">+':'e">−')+f(x.a)+'</span><button class="dl" onclick="event.stopPropagation();arm(this,function(){del(\''+(p?'p':'e')+'\','+x.id+')})">🗑</button></div></div>'}).join(''):'<div class="mut">Nothing yet.</div>'}
 function render(){
  var b=bal();$('bal').textContent=f(b);extras();
  var t=td(),tp=sum(S.p.filter(function(x){return x.dt==t})),te=sum(S.e.filter(function(x){return x.dt==t}));
  $('today').textContent='Today: profit '+f(tp)+' − expenses '+f(te)+' = '+f(tp-te);
  $('tl').innerHTML=rows(t);$('hl').innerHTML=rows();
- $('dl').innerHTML=S.d.length?S.d.map(function(d){var l=left(d);return '<div class="card"><div class="it" style="border:0;padding-top:0"><b>'+esc(d.n)+'</b><button class="x" onclick="delD('+d.id+')">✕</button></div><div class="mut">Owed '+f(d.a)+(d.due?' · Due '+d.due+(l>0&&d.due<td()?' <span class="e">OVERDUE</span>':''):'')+' · Paid '+f(paid(d))+'</div><div class="bar" style="margin:8px 0"><i style="width:'+Math.min(100,paid(d)/d.a*100)+'%"></i></div>'+
+ $('dl').innerHTML=S.d.length?S.d.map(function(d){var l=left(d);return '<div class="card"><div class="it" style="border:0;padding-top:0" onclick="selRow(this)"><b>'+esc(d.n)+'</b><button class="dl" onclick="event.stopPropagation();arm(this,function(){delD('+d.id+')})">🗑</button></div><div class="mut">Owed '+f(d.a)+(d.due?' · Due '+d.due+(l>0&&d.due<td()?' <span class="e">OVERDUE</span>':''):'')+' · Paid '+f(paid(d))+'</div><div class="bar" style="margin:8px 0"><i style="width:'+Math.min(100,paid(d)/d.a*100)+'%"></i></div>'+
   (l>0?'<b>Left: '+f(l)+'</b><div class="row" style="margin-top:8px"><input id="pay'+d.id+'" type="number" inputmode="decimal" placeholder="Pay amount"><button onclick="payD('+d.id+')">Pay</button></div>':'<b class="p">Fully paid ✓</b>')+'</div>'}).join(''):'<div class="card mut">No debts recorded.</div>';
  $('cn').value=S.car.n||'';$('cp').value=S.car.p||'';
  var dl=S.d.reduce(function(s,d){return s+left(d)},0),cp=S.car.p||0,need=dl+cp,short=Math.max(0,need-b);
@@ -214,7 +228,7 @@ function hit(x){return (!CF||x.c==CF)&&(!Q||((x.n||'')+' '+(x.c||'')).toLowerCas
 function ds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function setNet(){$('net').textContent=navigator.onLine?'● Online':'● Offline'}
 function setCur(){S.cur=$('cur').value.trim()||'AFN';save()}
-function wipe(){if(confirm('Erase ALL data? This cannot be undone.')&&confirm('Really erase everything?')){S={p:[],e:[],d:[],car:{n:'',p:0},th:S.th};save()}}
+function wipe(){S={p:[],e:[],d:[],car:{n:'',p:0},th:S.th};save()}
 function extras(){
  var t=td(),m=t.slice(0,7),mp=sum(S.p.filter(function(x){return x.dt.slice(0,7)==m})),me=sum(S.e.filter(function(x){return x.dt.slice(0,7)==m}));
  $('ms').innerHTML='<div><small>Profit</small><b class="p">'+f(mp)+'</b></div><div><small>Spent</small><b class="e">'+f(me)+'</b></div><div><small>Net</small><b>'+f(mp-me)+'</b></div>';
@@ -243,7 +257,7 @@ function extras(){
  $('warn').innerHTML=(S.p.length+S.e.length>0&&(!S.lb||(Date.now()-new Date(S.lb))/864e5>14))?'<div class="card" style="border-color:var(--pk)"><span class="e">⚠ Backup recommended</span><div class="mut">Your data lives only on this device. Open History → Save backup.</div></div>':'';
 }
 function exp(){S.lb=td();try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='money-book-'+td()+'.json';a.click()}
-function rest(i){var fl=i.files[0];if(!fl)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(d.p&&d.e&&d.d){S=d;S.car=S.car||{n:'',p:0};save();alert('Backup restored')}else alert('Not a valid backup')}catch(x){alert('Not a valid backup')}};r.readAsText(fl)}
+function rest(i){var fl=i.files[0];if(!fl)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(d.p&&d.e&&d.d){S=d;S.car=S.car||{n:'',p:0};save();toast('Backup restored')}else toast('Not a valid backup')}catch(x){toast('Not a valid backup')}};r.readAsText(fl)}
 $('pd').value=$('ed').value=td();
 try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',applyTh)}catch(x){}
 setNet();addEventListener('online',setNet);addEventListener('offline',setNet);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(x){}
