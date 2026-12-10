@@ -13,6 +13,11 @@ EXCEL
 - History > Export to Excel creates sheets: Funds, Profit, Expenses, Debts, Debt payments.
 - History > Restore from Excel reads the same layout (row 1 = titles). Your current data is saved as an automatic copy first.
 
+DAILY SHEET
+- Restore from Excel understands a daily sheet: columns Day, Date, Total profit, Expenses, Description (Car cash is ignored).
+- Each row becomes that day's profit and expense. A day with profit and expenses 0 just adds profit. Empty description is fine.
+- History > Daily table: tap any day to edit amounts, add or remove profit and expenses, and fill missing days.
+
 AUTOMATIC BACKUP
 - On the phone: the last 5 copies are kept automatically (History tab). Restore with one tap.
 - Google Drive: after a one-time setup, every change is uploaded to MoneyBook-backup.json in your Drive.
