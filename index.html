@@ -2,7 +2,7 @@
 <html lang="en" data-m="dark" data-s="sci"><head><meta charset="utf-8"><title>My Money Book</title>
 <meta name="claude:search" content="A personal money book for daily and home expenses. Record daily profit and every purchase with a description, see your available fund (add money you already have, profit in, spending out), back up automatically on the phone and to Google Drive, track debts by person, and follow a car-buying target that pays debts first. Mobile-friendly, works offline, amounts in AFN.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050816">
+<meta name="theme-color" content="#f4f5f7">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -82,36 +82,95 @@ header h1,header small{white-space:nowrap}header h1{font-size:17px;letter-spacin
 .dl.arm{background:var(--red);color:#fff}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--card);color:var(--tx);border:1px solid var(--bd);padding:10px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:.3s;z-index:60;font-size:13px;white-space:nowrap}#toast.on{opacity:1}
 details{margin-top:12px}summary{color:var(--ac);font-size:13px;font-weight:700;cursor:pointer}details ol{padding-left:20px;margin:8px 0;font-size:13px;color:var(--mut)}details li{margin-bottom:7px}details b{color:var(--tx)}.sn .it{padding:8px 0}.sn button{width:auto;padding:7px 14px;font-size:11px}
-</style></head><body><div id="splash"><span class="lg"></span><b>MONEY CORE</b><small>Daily · Home · Shop</small></div><main>
-<header><span class="lg lh"></span><div><h1>MONEY CORE</h1><small>Finance terminal</small></div><span id="net" class="net"></span><button class="tgl" id="tgl" onclick="flipMode()" aria-label="Switch light or dark">☀</button></header>
+
+/* ===== Professional design system ===== */
+:root[data-s="pro"]{--r:16px;--hf:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--bf:var(--hf);--ls:0;--tt:none;--brk:none;--an:none;--fx:none;--bsh:none;--csh:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06)}
+:root[data-s="pro"][data-m="light"]{color-scheme:light;--bg:#f4f5f7;--g1:transparent;--g2:transparent;--g3:transparent;--card:#fff;--tx:#0f172a;--mut:#64748b;--ac:#1d4ed8;--vi:#4f46e5;--pk:#be185d;--red:#dc2626;--grn:#15803d;--bd:#e4e7ec;--in:#f6f7f9;--nav:#fff;--grid:transparent;--btx:#fff;--btn:#1d4ed8;--bal:linear-gradient(145deg,#1e3a8a,#1d4ed8);--bt2:#fff;--bsub:#bfdbfe;--glow:none;--tsg:none}
+:root[data-s="pro"][data-m="dark"]{color-scheme:dark;--bg:#0b0f17;--g1:transparent;--g2:transparent;--g3:transparent;--card:#131a26;--tx:#e8edf5;--mut:#8b98ad;--ac:#6ea8ff;--vi:#818cf8;--pk:#f472b6;--red:#f87171;--grn:#4ade80;--bd:#222c3c;--in:#0e1420;--nav:#101723;--grid:transparent;--btx:#06101f;--btn:#6ea8ff;--bal:linear-gradient(145deg,#16295a,#1e40af);--bt2:#fff;--bsub:#b6ccf5;--glow:none;--tsg:none}
+:root[data-s="pro"] body{background:var(--bg);font:15px/1.5 var(--bf);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+:root[data-s="pro"] body::before{display:none}
+:root[data-s="pro"] main{padding:12px 16px}
+:root[data-s="pro"] header{margin:6px 0 18px;gap:12px}
+:root[data-s="pro"] .lh{width:40px;height:40px;border-radius:11px;box-shadow:none}
+:root[data-s="pro"] header h1{font:700 19px/1.1 var(--hf);letter-spacing:-.01em;text-shadow:none}
+:root[data-s="pro"] header small{letter-spacing:0;text-transform:none;font-size:12px}
+:root[data-s="pro"] .net{letter-spacing:0;text-transform:none;font-size:11px;font-weight:600;background:var(--card)}
+:root[data-s="pro"] .tgl{background:var(--card);color:var(--mut)}
+:root[data-s="pro"] .card{-webkit-backdrop-filter:none;backdrop-filter:none;padding:18px;margin-bottom:12px}
+:root[data-s="pro"] h2{font:600 15px/1.3 var(--hf);color:var(--tx);text-shadow:none;margin-bottom:14px;letter-spacing:-.005em}
+:root[data-s="pro"] .bal{padding:22px 20px;border:0;box-shadow:0 8px 24px rgba(29,78,216,.25)}
+:root[data-s="pro"] .bal small{letter-spacing:0;text-transform:none;font-size:13px;font-weight:500}
+:root[data-s="pro"] .bal b{font:700 clamp(30px,10vw,40px)/1.1 var(--hf);letter-spacing:-.02em;margin:8px 0 6px;text-shadow:none}
+:root[data-s="pro"] input,:root[data-s="pro"] select{height:46px;padding:0 14px;border-radius:12px;margin-bottom:10px;font-size:16px}
+:root[data-s="pro"] input:focus,:root[data-s="pro"] select:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+:root[data-s="pro"] button{min-height:46px;border-radius:12px;font:600 15px/1.2 var(--hf);box-shadow:none}
+:root[data-s="pro"] button:active{filter:none;transform:scale(.985);opacity:.9}
+:root[data-s="pro"] button.red{background:var(--red);color:#fff}
+:root[data-s="pro"] button.g{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+:root[data-s="pro"] button.x,:root[data-s="pro"] .dl,:root[data-s="pro"] .sn button{min-height:0}
+:root[data-s="pro"] .it{border-top:1px solid var(--bd);padding:12px 0}
+:root[data-s="pro"] .p,:root[data-s="pro"] .e{font-weight:600;text-shadow:none}
+:root[data-s="pro"] .stats div{background:var(--in);border:0;border-radius:12px;padding:12px 8px}
+:root[data-s="pro"] .stats small{letter-spacing:0;text-transform:none;font-size:11px}
+:root[data-s="pro"] .stats b{font-size:14px}
+:root[data-s="pro"] .qa{gap:10px}
+:root[data-s="pro"] .qa button{background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:var(--csh);min-height:78px;border-radius:14px;font-weight:600}
+:root[data-s="pro"] .qa svg{stroke:#fff;background:var(--t);padding:7px;border-radius:11px;width:36px;height:36px;box-sizing:border-box}
+:root[data-s="pro"] .ch{min-height:40px;font-size:13px;border-radius:999px}
+:root[data-s="pro"] .ch.on{box-shadow:none}
+:root[data-s="pro"] .tg{letter-spacing:0;text-transform:none;font-weight:600}
+:root[data-s="pro"] .bar,:root[data-s="pro"] .stack{border:0;background:var(--in)}
+:root[data-s="pro"] .bar i{background:var(--ac);box-shadow:none}
+:root[data-s="pro"] nav{left:0;right:0;bottom:0;max-width:none;border-radius:0;border-width:1px 0 0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));gap:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-s="pro"] nav button{min-height:52px;padding:6px 2px;font:600 11px/1.2 var(--hf);border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none}
+:root[data-s="pro"] nav button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+:root[data-s="pro"] nav button.on{background:none;color:var(--ac);text-shadow:none}
+:root[data-s="pro"] #toast{bottom:84px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+:root[data-s="pro"] #splash .lg{box-shadow:none;width:112px;height:112px;border-radius:28px}
+:root[data-s="pro"] #splash b{letter-spacing:-.01em;font-size:22px}:root[data-s="pro"] #splash small{letter-spacing:0;text-transform:none;font-size:13px}
+:root[data-s="pro"] summary{font-weight:600}
+:root[data-s="pro"] body{padding-bottom:92px}
+</style></head><body><div id="splash"><span class="lg"></span><b>MoneyBook</b><small>Daily · Home · Shop</small></div><main>
+<header><span class="lg lh"></span><div><h1>MoneyBook</h1><small>Personal finance</small></div><span id="net" class="net"></span><button class="tgl" id="tgl" onclick="flipMode()" aria-label="Switch light or dark">☀</button></header>
 <div id="home">
- <div class="card bal"><small>◈ Available funds</small><b id="bal"></b><small id="ad" style="display:block;margin-bottom:4px"></small><small id="today"></small></div>
+ <div class="card bal"><small>Available funds</small><b id="bal"></b><small id="ad" style="display:block;margin-bottom:4px"></small><small id="today"></small></div>
  <div class="qa" id="qa"></div>
  <div id="warn"></div>
- <div class="card"><h2>◈ This month</h2><div class="stats" id="ms"></div><div class="stats" id="ms2" style="grid-template-columns:repeat(4,1fr);margin-top:8px"></div></div>
- <div class="card"><h2>◈ Available fund breakdown</h2><div id="fb"></div></div>
- <div class="card"><h2>◈ Last 7 days</h2><div id="ch"></div></div>
- <div class="card"><h2>▲ Income · today’s profit</h2>
+ <div class="card"><h2>This month</h2><div class="stats" id="ms"></div><div class="stats" id="ms2" style="grid-template-columns:repeat(4,1fr);margin-top:8px"></div></div>
+ <div class="card"><h2>Available fund breakdown</h2><div id="fb"></div></div>
+ <div class="card"><h2>Last 7 days</h2><div id="ch"></div></div>
+ <div class="card"><h2>Income · today’s profit</h2>
   <div class="row"><input id="pa" type="number" inputmode="decimal" placeholder="Amount"><input id="pd" type="date"></div>
   <input id="pn" placeholder="Note (optional)"><button onclick="addP()">Add profit ▲</button></div>
- <div class="card"><h2>＋ Add fund · money I already have</h2>
+ <div class="card"><h2>Add fund · money I already have</h2>
   <div class="mut" style="margin:-4px 0 8px">Cash in hand, savings, a deposit or a gift. It is added to your available fund.</div>
   <div class="row"><input id="fa" type="number" inputmode="decimal" placeholder="Amount"><input id="fd" type="date"></div>
   <input id="fn" placeholder="Note (e.g. opening cash, salary, gift)"><button onclick="addF()">Add to available fund ＋</button></div>
- <div class="card"><h2>▼ Outgoing · I bought something</h2>
+ <div class="card"><h2>Outgoing · I bought something</h2>
   <div class="row"><input id="ea" type="number" inputmode="decimal" placeholder="Amount"><input id="ed" type="date"></div>
   <input id="en" list="dsc" placeholder="What did you buy? (description)"><datalist id="dsc"></datalist>
   <div class="mut">This spending is for:</div><input type="hidden" id="ec" value="Home"><div class="chips" id="cc"></div><div class="mut" style="margin-bottom:10px">Shop = business · Home = family &amp; house · Personal = just for you</div>
   <button class="red" onclick="addE()">Subtract expense ▼</button></div>
- <div class="card"><h2>◉ Today’s log</h2><div class="mut" style="margin:-4px 0 6px">Tap an entry to show its delete button.</div><div id="tl"></div></div>
+ <div class="card"><h2>Today’s log</h2><div class="mut" style="margin:-4px 0 6px">Tap an entry to show its delete button.</div><div id="tl"></div></div>
 </div>
 <div id="hist" class="hide">
- <div class="card"><h2>▤ Daily table · tap a day to edit</h2>
+ <div class="card"><h2>Daily table · tap a day to edit</h2>
   <div class="row" style="flex-wrap:nowrap;align-items:center"><button class="g" style="flex:0 0 52px" onclick="mshift(-1)">◀</button><input id="dmo" type="month" onchange="render()" style="margin:0;flex:1 1 auto"><button class="g" style="flex:0 0 52px" onclick="mshift(1)">▶</button></div>
   <div class="mut" id="dts" style="margin:10px 0 4px"></div><div id="dtl"></div></div>
- <div class="card"><h2>◈ Spending by category · this month</h2><div id="cats"></div></div>
- <div class="card"><h2>◉ Data archive</h2><div class="mut" style="margin:-4px 0 8px">Tap an entry to show its delete button.</div><div class="chips" id="fc"></div><input id="q" placeholder="Search description…" oninput="Q=this.value.toLowerCase();render()"><div id="hl"></div></div>
- <div class="card"><h2>☁ Backup file</h2><p class="mut" id="bst" style="margin:-4px 0 8px"></p>
+ <div class="card"><h2>Connect other apps · automatic</h2>
+  <div class="mut" style="margin:-4px 0 10px">Read-only and automatic. New entries from Star Shop and the Debts app come in whenever you open or return to this app, with no account needed, even offline. Those two apps are never changed.</div>
+  <div class="it"><b>Star Shop · daily profit</b><button class="g" id="stb" style="width:auto;padding:6px 14px;font-size:11px" onclick="stTog()"></button></div><div class="mut" id="sts" style="white-space:pre-line"></div>
+  <div class="it" style="margin-top:6px"><b>Debts app · who owes whom</b></div><div class="mut" id="dbs" style="white-space:pre-line;margin-bottom:8px"></div>
+  <details><summary>Do you use a Debts app cloud account? (optional)</summary><div id="dbl" style="margin-top:10px"><input id="dbe" type="email" placeholder="Debts app email" autocomplete="username"><input id="dbp" type="password" placeholder="Debts app password" autocomplete="current-password"><button onclick="dbSign()">Sign in to Debts app</button><div class="mut" style="margin-top:6px">Use the same email and password you use inside the Debts app. The password is used once and is not saved. Only a sign-in token stays on this phone.</div></div>
+  <div id="dbo" class="hide" style="margin-top:10px"><button class="g" onclick="dbOut()">Sign out of Debts app</button></div></details>
+  <div style="height:12px"></div><button onclick="syncAll(true)">Sync now</button>
+  <details><summary>Import from a backup file instead</summary>
+   <div style="height:8px"></div><button class="g" onclick="sti.click()">Star Shop backup (.xlsx)</button>
+   <div style="height:8px"></div><button class="g" onclick="dbi.click()">Debts app backup (.xlsx)</button>
+   <input type="file" id="sti" class="hide" onchange="starIn(this)"><input type="file" id="dbi" class="hide" onchange="debtsIn(this)"></details></div>
+ <div class="card"><h2>Spending by category · this month</h2><div id="cats"></div></div>
+ <div class="card"><h2>Data archive</h2><div class="mut" style="margin:-4px 0 8px">Tap an entry to show its delete button.</div><div class="chips" id="fc"></div><input id="q" placeholder="Search description…" oninput="Q=this.value.toLowerCase();render()"><div id="hl"></div></div>
+ <div class="card"><h2>Backup file</h2><p class="mut" id="bst" style="margin:-4px 0 8px"></p>
   <div class="row"><button class="g" onclick="exp()">Save backup file</button><button class="g" onclick="imp.click()">Restore from file</button></div>
   <div style="height:8px"></div><button onclick="shareBk()">Share backup to Google Drive app ↗</button><div class="mut" style="margin-top:6px">Opens your phone’s share sheet. Choose Drive and tap Save. No setup needed.</div>
   <div style="height:12px"></div><div class="mut" style="margin-bottom:6px">Excel</div>
@@ -119,8 +178,8 @@ details{margin-top:12px}summary{color:var(--ac);font-size:13px;font-weight:700;c
   <div class="mut" style="margin-top:6px">Excel sheets: Funds, Profit, Expenses, Debts, Debt payments. Row 1 is the title row. You can also type old records into a sheet and restore it.</div>
   <input type="file" id="xl" class="hide" onchange="xin(this)">
   <input type="file" id="imp" class="hide" accept=".json" onchange="rest(this)"></div>
- <div class="card"><h2>⟳ Automatic backup on this phone</h2><div class="mut" style="margin:-4px 0 8px">The app saves the last 5 copies by itself (about once an hour after you change something, and always before an erase or restore). Use them if you delete something by mistake.</div><div id="sn" class="sn"></div></div>
- <div class="card"><h2>☁ Google Drive backup</h2><div class="mut" id="gs" style="margin:-4px 0 10px"></div>
+ <div class="card"><h2>Automatic backup on this phone</h2><div class="mut" style="margin:-4px 0 8px">The app saves the last 5 copies by itself (about once an hour after you change something, and always before an erase or restore). Use them if you delete something by mistake.</div><div id="sn" class="sn"></div></div>
+ <div class="card"><h2>Google Drive backup</h2><div class="mut" id="gs" style="margin:-4px 0 10px"></div>
   <div id="gset"><input id="gcid" placeholder="Paste your Google Client ID" autocomplete="off" oninput="gPre()"><button onclick="gConnect()">Connect Google Drive</button></div>
   <div id="gact" class="hide"><button onclick="dBackup(true)">Back up now</button><div style="height:8px"></div><div class="row"><button class="g" onclick="arm(this,dRestore,'Tap again to restore')">Restore from Drive</button><button class="g" onclick="gOff()">Disconnect</button></div></div>
   <details><summary>How to set up Google Drive (one time)</summary><ol>
@@ -130,25 +189,26 @@ details{margin-top:12px}summary{color:var(--ac);font-size:13px;font-weight:700;c
    <li><b>Credentials → Create credentials → OAuth client ID → Web application.</b> Under <b>Authorized JavaScript origins</b> add your app address (for example https://myname.netlify.app) with no slash at the end.</li>
    <li>Copy the <b>Client ID</b> (ends with .apps.googleusercontent.com), paste it above and tap <b>Connect Google Drive</b>. Approve access.</li>
   </ol><div class="mut">The app can only see its own file, MoneyBook-backup.json. Not your other Drive files.</div></details></div>
- <div class="card"><h2>⚙ Settings</h2><div class="mut">Appearance · mode</div><div class="chips" id="tm"></div><div class="mut">Appearance · style</div><div class="chips" id="ts"></div><div style="height:8px"></div><div class="mut">Currency name</div><input id="cur" placeholder="AFN"><button class="g" onclick="setCur()">Save currency</button><div style="height:14px"></div><div class="mut" style="margin-bottom:10px">App version 11 · Daily sheet import + day editor</div><button class="red" onclick="arm(this,wipe,'Tap again to ERASE ALL')">Erase all data</button></div>
+ <div class="card"><h2>⚙ Settings</h2><div class="mut">Appearance · mode</div><div class="chips" id="tm"></div><div class="mut">Appearance · style</div><div class="chips" id="ts"></div><div style="height:8px"></div><div class="mut">Currency name</div><input id="cur" placeholder="AFN"><button class="g" onclick="setCur()">Save currency</button><div style="height:14px"></div><div class="mut" style="margin-bottom:10px">App version 14 · Redesign + local sync</div><button class="red" onclick="arm(this,wipe,'Tap again to ERASE ALL')">Erase all data</button></div>
 </div>
 <div id="debts" class="hide">
- <div class="card"><h2>⚠ Register a debt</h2><input id="dn" placeholder="Person I owe"><input id="da" type="number" inputmode="decimal" placeholder="Amount owed"><div class="mut">Due date (optional)</div><input id="dd" type="date"><button onclick="addD()">Save debt</button></div>
+ <div id="xr"></div>
+ <div class="card"><h2>Register a debt</h2><input id="dn" placeholder="Person I owe"><input id="da" type="number" inputmode="decimal" placeholder="Amount owed"><div class="mut">Due date (optional)</div><input id="dd" type="date"><button onclick="addD()">Save debt</button></div>
  <div id="dl"></div>
 </div>
 <div id="charts" class="hide">
- <div class="card"><h2>◔ Where my profit went</h2><div id="fl"></div></div>
- <div class="card"><h2>◔ Spending by purpose</h2><div id="dn2"></div></div>
- <div class="card"><h2>◔ Money trend</h2><div id="tr"></div></div>
+ <div class="card"><h2>Where my profit went</h2><div id="fl"></div></div>
+ <div class="card"><h2>Spending by purpose</h2><div id="dn2"></div></div>
+ <div class="card"><h2>Money trend</h2><div id="tr"></div></div>
 </div>
 <div id="car" class="hide">
- <div class="card"><h2>✦ Mission: my car</h2><input id="cn" placeholder="Car name / model"><input id="cp" type="number" inputmode="decimal" placeholder="Car price"><button onclick="saveC()">Save target</button></div>
- <div class="card"><h2>✦ Target graph</h2><div id="cg"></div></div>
+ <div class="card"><h2>Mission: my car</h2><input id="cn" placeholder="Car name / model"><input id="cp" type="number" inputmode="decimal" placeholder="Car price"><button onclick="saveC()">Save target</button></div>
+ <div class="card"><h2>Target graph</h2><div id="cg"></div></div>
  <div class="card" id="cs"></div>
 </div>
-<div class="ft"><span class="lg"></span><div><b>Money Core</b> · 100% offline<br><span id="tip"></span></div></div>
+<div class="ft"><span class="lg"></span><div><b>MoneyBook</b> · 100% offline<br><span id="tip"></span></div></div>
 </main>
-<nav><button class="on" onclick="tab('home',this)"><span>◉</span>Today</button><button onclick="tab('hist',this)"><span>☰</span>History</button><button onclick="tab('charts',this)"><span>◔</span>Charts</button><button onclick="tab('debts',this)"><span>⚠</span>Debts</button><button onclick="tab('car',this)"><span>✦</span>Car</button></nav><div id="dm" class="hide" style="position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.65);overflow:auto;-webkit-overflow-scrolling:touch"><div class="card" style="max-width:520px;margin:24px auto 40px"><h2 id="dmt"></h2><div id="dmb"></div><div style="height:10px"></div><button class="g" onclick="dClose()">Done</button></div></div><div id="toast"></div>
+<nav><button class="on" onclick="tab('home',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Today</button><button onclick="tab('hist',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>History</button><button onclick="tab('charts',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M21 20H3"/></svg>Charts</button><button onclick="tab('debts',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><path d="M16.5 5.2a3 3 0 0 1 0 5.6"/><path d="M18 14.3c1.7.6 2.7 2 3 4.7"/></svg>Debts</button><button onclick="tab('car',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16V12l1.7-4.6A2 2 0 0 1 8.6 6h6.8a2 2 0 0 1 1.9 1.4L19 12v4"/><path d="M3.5 16h17"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/></svg>Car</button></nav><div id="dm" class="hide" style="position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.65);overflow:auto;-webkit-overflow-scrolling:touch"><div class="card" style="max-width:520px;margin:24px auto 40px"><h2 id="dmt"></h2><div id="dmb"></div><div style="height:10px"></div><button class="g" onclick="dClose()">Done</button></div></div><div id="toast"></div>
 <script>
 var S={p:[],e:[],d:[],f:[],car:{n:'',p:0}},K='moneybook1';
 try{var r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(x){}
@@ -180,8 +240,9 @@ function addE(){var a=+$('ea').value;if(!(a>0))return;S.e.push({id:uid(),a:a,dt:
 function addF(){var a=+$('fa').value;if(!(a>0))return;S.f.push({id:uid(),a:a,dt:$('fd').value||td(),n:$('fn').value});$('fa').value=$('fn').value='';save();toast('Added to available fund')}
 function addD(){var a=+$('da').value,n=$('dn').value.trim();if(!(a>0)||!n)return;S.d.push({id:uid(),n:n,a:a,pay:[],due:$('dd').value});$('da').value=$('dn').value=$('dd').value='';save()}
 function payD(id){var el=$('pay'+id),a=+el.value;if(!(a>0))return;var d=S.d.find(function(x){return x.id==id});a=Math.min(a,left(d));if(a>0)d.pay.push({a:a,dt:td()});save()}
-function delD(id){S.d=S.d.filter(function(x){return x.id!=id});save()}
-function del(k,id){S[k]=S[k].filter(function(x){return x.id!=id});save()}
+function delD(id){var d0=S.d.find(function(x){return x.id==id});if(d0&&d0.src=='debts'&&d0.key){S.xd=S.xd||{};S.xd[d0.key]=1}S.d=S.d.filter(function(x){return x.id!=id});save()}
+function touchSrc(x){if(x&&x.src=='star'){S.xs=S.xs||{};S.xs[x.dt]=1;S.p.concat(S.e).forEach(function(y){if(y.src=='star'&&y.dt==x.dt)delete y.src})}}
+function del(k,id){touchSrc(S[k].find(function(x){return x.id==id}));S[k]=S[k].filter(function(x){return x.id!=id});save()}
 function saveC(){S.car={n:$('cn').value,p:+$('cp').value||0};save()}
 function owed(){return S.d.reduce(function(s,d){return s+left(d)},0)}
 function bal(){return sum(S.f)+sum(S.p)-sum(S.e)-S.d.reduce(function(s,d){return s+paid(d)},0)}
@@ -194,7 +255,7 @@ function render(){
  var t=td(),tp=sum(S.p.filter(function(x){return x.dt==t})),te=sum(S.e.filter(function(x){return x.dt==t}));
  $('today').textContent='Today: profit '+f(tp)+' − expenses '+f(te)+' = '+f(tp-te);
  $('tl').innerHTML=rows(t);$('hl').innerHTML=rows();
- $('dl').innerHTML=S.d.length?S.d.map(function(d){var l=left(d);return '<div class="card"><div class="it" style="border:0;padding-top:0" onclick="selRow(this)"><b>'+esc(d.n)+'</b><button class="dl" onclick="event.stopPropagation();arm(this,function(){delD('+d.id+')})">🗑</button></div><div class="mut">Owed '+f(d.a)+(d.due?' · Due '+d.due+(l>0&&d.due<td()?' <span class="e">OVERDUE</span>':''):'')+' · Paid '+f(paid(d))+'</div><div class="bar" style="margin:8px 0"><i style="width:'+Math.min(100,paid(d)/d.a*100)+'%"></i></div>'+
+ $('dl').innerHTML=S.d.length?S.d.map(function(d){var l=left(d);return '<div class="card"><div class="it" style="border:0;padding-top:0" onclick="selRow(this)"><b>'+esc(d.n)+'</b>'+(d.src=='debts'?' <span class="tg" style="color:var(--ac);border-color:var(--ac)">Debts app</span>':'')+'<button class="dl" onclick="event.stopPropagation();arm(this,function(){delD('+d.id+')})">🗑</button></div><div class="mut">Owed '+f(d.a)+(d.due?' · Due '+d.due+(l>0&&d.due<td()?' <span class="e">OVERDUE</span>':''):'')+' · Paid '+f(paid(d))+'</div><div class="bar" style="margin:8px 0"><i style="width:'+Math.min(100,paid(d)/d.a*100)+'%"></i></div>'+
   (l>0?'<b>Left: '+f(l)+'</b><div class="row" style="margin-top:8px"><input id="pay'+d.id+'" type="number" inputmode="decimal" placeholder="Pay amount"><button onclick="payD('+d.id+')">Pay</button></div>':'<b class="p">Fully paid ✓</b>')+'</div>'}).join(''):'<div class="card mut">No debts recorded.</div>';
  $('cn').value=S.car.n||'';$('cp').value=S.car.p||'';
  var dl=S.d.reduce(function(s,d){return s+left(d)},0),cp=S.car.p||0,need=dl+cp,short=Math.max(0,need-b);
@@ -203,11 +264,11 @@ function render(){
  var from=new Date(Date.now()-29*864e5),fs=from.getFullYear()+'-'+String(from.getMonth()+1).padStart(2,'0')+'-'+String(from.getDate()).padStart(2,'0');
  var net=(sum(S.p.filter(function(x){return x.dt>=fs}))-sum(S.e.filter(function(x){return x.dt>=fs})))/days;
  var eta=short==0?'You can do it now.':net>0?'About '+Math.ceil(short/net)+' days at your recent average of '+f(net)+' saved per day.':'Your recent daily savings are zero or negative, so no date can be estimated yet.';
- $('cs').innerHTML=cp?'<h2>✦ Flight plan · debts first, then '+esc(S.car.n||'the car')+'</h2><div class="it"><span>1. Debts left to pay</span><b>'+f(dl)+'</b></div><div class="it"><span>2. Car price</span><b>'+f(cp)+'</b></div><div class="it"><span>Total needed</span><b>'+f(need)+'</b></div><div class="it"><span>Your balance</span><b>'+f(b)+'</b></div><div class="bar" style="margin:10px 0"><i style="width:'+Math.max(0,Math.min(100,b/need*100))+'%"></i></div><b>'+(short?'Still need '+f(short):'Target reached! 🎉')+'</b><p class="mut">'+(dl>0?'First pay your debts in the Debts tab. ':'Debts are clear. ')+eta+'</p>':'<div class="mut">Enter the car name and price to see your plan.</div>';
+ $('cs').innerHTML=cp?'<h2>Flight plan · debts first, then '+esc(S.car.n||'the car')+'</h2><div class="it"><span>1. Debts left to pay</span><b>'+f(dl)+'</b></div><div class="it"><span>2. Car price</span><b>'+f(cp)+'</b></div><div class="it"><span>Total needed</span><b>'+f(need)+'</b></div><div class="it"><span>Your balance</span><b>'+f(b)+'</b></div><div class="bar" style="margin:10px 0"><i style="width:'+Math.max(0,Math.min(100,b/need*100))+'%"></i></div><b>'+(short?'Still need '+f(short):'Target reached! 🎉')+'</b><p class="mut">'+(dl>0?'First pay your debts in the Debts tab. ':'Debts are clear. ')+eta+'</p>':'<div class="mut">Enter the car name and price to see your plan.</div>';
 }
-function TH(){return S.th||(S.th={m:'dark',s:'sci'})}
-function applyTh(){var t=TH(),m=t.m=='auto'?((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'):t.m,r=document.documentElement,c={sci:{dark:'#050816',light:'#eaf1fb'},clean:{dark:'#0f1412',light:'#f4f6f5'},ledger:{dark:'#1a130c',light:'#f3ead8'}},mt=document.querySelector('meta[name=theme-color]');
- r.setAttribute('data-m',m);r.setAttribute('data-s',t.s);if(mt)mt.setAttribute('content',(c[t.s]||c.sci)[m]);$('tgl').textContent=m=='dark'?'☀':'☾'}
+function TH(){var t=S.th||(S.th={m:'auto',s:'pro',v2:1});if(!t.v2){t.v2=1;if(t.s=='sci')t.s='pro'}return t}
+function applyTh(){var t=TH(),m=t.m=='auto'?((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'):t.m,r=document.documentElement,c={pro:{dark:'#0b0f17',light:'#f4f5f7'},sci:{dark:'#050816',light:'#eaf1fb'},clean:{dark:'#0f1412',light:'#f4f6f5'},ledger:{dark:'#1a130c',light:'#f3ead8'}},mt=document.querySelector('meta[name=theme-color]');
+ r.setAttribute('data-m',m);r.setAttribute('data-s',t.s);if(mt)mt.setAttribute('content',(c[t.s]||c.pro)[m]);$('tgl').textContent=m=='dark'?'☀':'☾'}
 function setTh(k,v){TH()[k]=v;save()}
 function flipMode(){var t=TH();t.m=document.documentElement.getAttribute('data-m')=='dark'?'light':'dark';save()}
 function sh(n){n=Math.round(n);return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':n.toLocaleString('en-US')}
@@ -257,7 +318,7 @@ function hit(x){return (!CF||x.c==CF)&&(!Q||((x.n||'')+' '+(x.c||'')).toLowerCas
 function ds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function setNet(){$('net').textContent=navigator.onLine?'● Online':'● Offline'}
 function setCur(){S.cur=$('cur').value.trim()||'AFN';save()}
-function wipe(){snap(true);S={p:[],e:[],d:[],f:[],car:{n:'',p:0},th:S.th,g:S.g};save()}
+function wipe(){snap(true);S={p:[],e:[],d:[],f:[],car:{n:'',p:0},th:S.th,g:S.g,lk:S.lk};save()}
 function extras(){
  var t=td(),m=t.slice(0,7),mp=sum(S.p.filter(function(x){return x.dt.slice(0,7)==m})),me=sum(S.e.filter(function(x){return x.dt.slice(0,7)==m}));
  $('ms').innerHTML='<div><small>Profit</small><b class="p">'+f(mp)+'</b></div><div><small>Spent</small><b class="e">'+f(me)+'</b></div><div><small>Net</small><b>'+f(mp-me)+'</b></div>';
@@ -284,7 +345,8 @@ function extras(){
  $('ts').innerHTML=[['sci','Sci-Fi'],['clean','Clean'],['ledger','Ledger']].map(function(a){return '<button type="button" class="ch'+(TH().s==a[0]?' on':'')+'" style="--c:var(--ac)" onclick="setTh(\'s\',\''+a[0]+'\')">'+a[1]+'</button>'}).join('');
  var fa=sum(S.f),pa=sum(S.p),ea=sum(S.e),dp=S.d.reduce(function(s,d){return s+paid(d)},0),ow2=owed(),b2=bal();
  $('fb').innerHTML=[['＋ Funds added',fa,'p'],['＋ Profit earned',pa,'p'],['− Spent',ea,'e'],['− Debts paid',dp,'e']].map(function(r){return '<div class="it"><span>'+r[0]+'</span><b class="'+r[2]+'">'+f(r[1])+'</b></div>'}).join('')+'<div class="it"><b>= Available fund</b><b>'+f(b2)+'</b></div>'+(ow2>0?'<div class="it"><span>− Debts still owed</span><b class="e">'+f(ow2)+'</b></div><div class="it"><b>= Free after debts</b><b class="'+(b2-ow2<0?'e':'p')+'">'+f(b2-ow2)+'</b></div>':'');
- snUI();gui();dtab();
+ snUI();gui();dtab();lkui();
+ $('xr').innerHTML=(S.x&&S.x.recv>0)?'<div class="card"><h2>Customers owe you · from Debts app</h2><b class="p" style="font-size:20px">'+f(S.x.recv)+'</b><div class="mut">'+S.x.n+' customers · as of '+S.x.at+'. For information only, not part of your available fund.</div>'+((S.x.list&&S.x.list.length)?'<details><summary>See who owes you</summary>'+S.x.list.map(function(i){return '<div class="it"><span>'+esc(i.n)+'</span><b class="p">'+f(i.a)+'</b></div>'}).join('')+'</details>':'')+'</div>':'';
  applyTh();
  $('warn').innerHTML=(S.p.length+S.e.length+S.f.length>0&&(!S.lb||(Date.now()-new Date(S.lb))/864e5>14)&&!(G().on&&G().last&&(Date.now()-new Date(G().last))/864e5<3))?'<div class="card" style="border-color:var(--pk)"><span class="e">⚠ Backup recommended</span><div class="mut">Your data lives only on this device. Open History → connect Google Drive or save a backup file.</div></div>':'';
 }
@@ -310,16 +372,137 @@ function dRender(){var k=DD,pa=S.p.filter(function(x){return x.dt==k}),ea=S.e.fi
  pa.forEach(function(x){h+='<div class="it" style="flex-wrap:wrap"><b class="p" style="width:100%">Profit</b><input type="number" inputmode="decimal" value="'+x.a+'" onchange="upd(\'p\','+x.id+',\'a\',this.value)" style="flex:1 1 90px;margin:0"><input value="'+esc(x.n||'')+'" placeholder="Note" onchange="upd(\'p\','+x.id+',\'n\',this.value)" style="flex:2 1 120px;margin:0"><button class="x" onclick="arm(this,function(){dDel(\'p\','+x.id+')})">🗑</button></div>'});
  ea.forEach(function(x){h+='<div class="it" style="flex-wrap:wrap"><b class="e" style="width:100%">Expense</b><input type="number" inputmode="decimal" value="'+x.a+'" onchange="upd(\'e\','+x.id+',\'a\',this.value)" style="flex:1 1 90px;margin:0"><input value="'+esc(x.n||'')+'" placeholder="Description" onchange="upd(\'e\','+x.id+',\'n\',this.value)" style="flex:2 1 120px;margin:0"><select onchange="upd(\'e\','+x.id+',\'c\',this.value)" style="flex:1 1 90px;margin:0">'+co(x.c)+'</select><button class="x" onclick="arm(this,function(){dDel(\'e\','+x.id+')})">🗑</button></div>'});
  if(!pa.length&&!ea.length)h+='<div class="mut">No record for this day. Add profit or an expense below.</div>';
- h+='<h2 style="margin:16px 0 8px">＋ Add profit</h2><div class="row"><input id="m_pa" type="number" inputmode="decimal" placeholder="Profit amount"><input id="m_pn" placeholder="Note (optional)"></div><button onclick="dAdd(\'p\')">Add profit ▲</button>'+
- '<h2 style="margin:16px 0 8px">＋ Add expense</h2><div class="row"><input id="m_ea" type="number" inputmode="decimal" placeholder="Expense amount"><input id="m_en" placeholder="Description (optional)"></div><select id="m_ec">'+co('Other')+'</select><button class="red" onclick="dAdd(\'e\')">Add expense ▼</button>';
+ h+='<h2 style="margin:16px 0 8px">Add profit</h2><div class="row"><input id="m_pa" type="number" inputmode="decimal" placeholder="Profit amount"><input id="m_pn" placeholder="Note (optional)"></div><button onclick="dAdd(\'p\')">Add profit ▲</button>'+
+ '<h2 style="margin:16px 0 8px">Add expense</h2><div class="row"><input id="m_ea" type="number" inputmode="decimal" placeholder="Expense amount"><input id="m_en" placeholder="Description (optional)"></div><select id="m_ec">'+co('Other')+'</select><button class="red" onclick="dAdd(\'e\')">Add expense ▼</button>';
  $('dmt').textContent=new Date(k+'T00:00:00').toLocaleDateString('en-US',{weekday:'long'})+' · '+k;$('dmb').innerHTML=h}
-function upd(kind,id,fld,v){var x=S[kind].find(function(i){return i.id==id});if(!x)return;
+function upd(kind,id,fld,v){var x=S[kind].find(function(i){return i.id==id});if(!x)return;touchSrc(x);
  if(fld=='a'){v=+v;if(!(v>0)){toast('Amount must be more than 0. Use 🗑 to remove.');dRender();return}}
  x[fld]=v;save();toast('Saved')}
-function dDel(kind,id){S[kind]=S[kind].filter(function(x){return x.id!=id});save();dRender()}
+function dDel(kind,id){touchSrc(S[kind].find(function(x){return x.id==id}));S[kind]=S[kind].filter(function(x){return x.id!=id});save();dRender()}
 function dAdd(kind){var a=+$(kind=='p'?'m_pa':'m_ea').value;if(!(a>0)){toast('Enter an amount');return}
  if(kind=='p')S.p.push({id:uid(),a:a,dt:DD,n:$('m_pn').value});else S.e.push({id:uid(),a:a,dt:DD,n:$('m_en').value||'Expense',c:$('m_ec').value});
  save();dRender();toast('Added')}
+
+
+/* ===== Automatic read-only sync from Star Shop and the Debts app (Firebase REST, GET only) ===== */
+var FB={star:{key:'AIzaSyBDNC1IxI90kCIJ1MXYQxsGJtjFOTLVY2o',pid:'shop-calculation-app'},debts:{key:'AIzaSyD-qz7EQYwPUbCAE_OkFn9BLLj3DhhIv7I',pid:'shop-debts-records'}},SY=0,LSY=0,DT='',DX=0;
+function LK(){var l=S.lk||(S.lk={});l.star=l.star||{on:1,last:'',err:''};l.debts=l.debts||{email:'',rt:'',uid:'',last:'',err:'',note:''};return l}
+function r2(v){return Math.round((+v||0)*100)/100}
+function em(e){var m=String(e&&e.message||e);if(e&&e.name=='AbortError')return 'timed out';if(e&&e.code==403||/PERMISSION/.test(m))return 'Firebase rules do not allow reading this data';if(e instanceof TypeError)return 'no connection';return m}
+function jf(url,o){var c=new AbortController(),t=setTimeout(function(){c.abort()},20000);o=o||{};o.signal=c.signal;
+ return fetch(url,o).then(function(r){clearTimeout(t);return r.json().catch(function(){return {}}).then(function(j){if(!r.ok){var e=new Error((j.error&&(j.error.message||j.error.status))||('HTTP '+r.status));e.code=r.status;throw e}return j})},function(e){clearTimeout(t);throw e})}
+function fv(v){if(!v)return null;if('stringValue' in v)return v.stringValue;if('integerValue' in v)return +v.integerValue;if('doubleValue' in v)return +v.doubleValue;if('booleanValue' in v)return v.booleanValue;if('timestampValue' in v)return v.timestampValue;
+ if('mapValue' in v){var o={},f2=v.mapValue.fields||{};for(var k in f2)o[k]=fv(f2[k]);return o}if('arrayValue' in v)return (v.arrayValue.values||[]).map(fv);return null}
+function fdoc(d){var o={},f2=d.fields||{};for(var k in f2)o[k]=fv(f2[k]);return o}
+/* Star Shop: shopData/history, one document, read only */
+function syncStar(){return jf('https://firestore.googleapis.com/v1/projects/'+FB.star.pid+'/databases/(default)/documents/shopData/history?key='+FB.star.key)
+ .then(function(d){return applyStar(fdoc(d).history||[])},function(e){if(e.code==404)return {changed:false};throw e})}
+function applyStar(hs){var own={},cd={},changed=false,xs=S.xs||{};S.p.forEach(function(x){if(!x.src)own[x.dt]=1});
+ hs.forEach(function(e){if(!e||!e.date||e.conflictBackup||/[(]/.test(e.date))return;var dt=dStrict(e.date);if(!dt||own[dt]||xs[dt])return;
+  var su=e.summary||{},g=r2(su.grossProfit),ex=r2(e.expenses!=null?e.expenses:su.expenses),rt=r2(e.rent!=null?e.rent:su.rent),a=[];
+  if(g>0)a.push(['p',g,'Star Shop']);if(ex>0)a.push(['e',ex,'Shop expenses (Star Shop)']);if(rt>0)a.push(['e',rt,'Shop rent (Star Shop)']);cd[dt]=a});
+ Object.keys(cd).forEach(function(dt){
+  var cur=S.p.filter(function(x){return x.src=='star'&&x.dt==dt}).map(function(x){return 'p|'+x.a+'|'+x.n}).concat(S.e.filter(function(x){return x.src=='star'&&x.dt==dt}).map(function(x){return 'e|'+x.a+'|'+x.n})).sort().join(';'),
+  nw=cd[dt].map(function(r){return r.join('|')}).sort().join(';');
+  if(cur==nw)return;changed=true;
+  S.p=S.p.filter(function(x){return !(x.src=='star'&&x.dt==dt)});S.e=S.e.filter(function(x){return !(x.src=='star'&&x.dt==dt)});
+  cd[dt].forEach(function(r){var o={id:uid(),a:r[1],dt:dt,n:r[2],src:'star'};if(r[0]=='e'){o.c='Shop';S.e.push(o)}else S.p.push(o)})});
+ return {changed:changed}}
+/* Debts app: users/{uid}/shopPeople, needs the user's own sign-in, read only */
+function dbTok(){var L=LK().debts;if(DT&&Date.now()<DX-6e4)return Promise.resolve(DT);if(!L.rt)return Promise.reject(new Error('Sign in to the Debts app first'));
+ return jf('https://securetoken.googleapis.com/v1/token?key='+FB.debts.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(L.rt)})
+ .then(function(j){DT=j.id_token;DX=Date.now()+(+j.expires_in||3600)*1000;L.rt=j.refresh_token||L.rt;L.uid=j.user_id||L.uid;persist();return DT},
+  function(e){if(/TOKEN|USER_|INVALID_REFRESH/.test(e.message||'')){L.rt='';persist();throw new Error('Please sign in to the Debts app again')}throw e})}
+function dbList(tok,uid,pt,acc){return jf('https://firestore.googleapis.com/v1/projects/'+FB.debts.pid+'/databases/(default)/documents/users/'+encodeURIComponent(uid)+'/shopPeople?pageSize=300'+(pt?'&pageToken='+encodeURIComponent(pt):''),{headers:{Authorization:'Bearer '+tok}})
+ .then(function(j){acc=acc.concat((j.documents||[]).map(function(d){var o=fdoc(d);if(o.id==null)o.id=d.name.split('/').pop();return o}));return j.nextPageToken?dbList(tok,uid,j.nextPageToken,acc):acc})}
+function syncDebts(){var L=LK().debts;return dbTok().then(function(t){return dbList(t,L.uid,'',[]).catch(function(e){if(e.code==401)DT='';throw e})}).then(applyDebts)}
+function dItems(d){return Array.isArray(d.items)?d.items:[]}
+function dRem(d){var t=0,p=0;dItems(d).forEach(function(i){t+=(+i.amount||0)+(+i.extra||0)});(d.payments||[]).forEach(function(x){p+=+x.amount||0});return Math.max(0,t-p)}
+function dSet(d){return d.settled===true||(d.settled!==false&&dRem(d)<=0.004)}
+function dDue(d){var a=dItems(d).map(function(i){return i.dueDate}).filter(Boolean).sort();return a.length?(dStrict(a[0])||''):''}
+function applyDebts(list){var changed=false,recv=0,rl=[];S.xd=S.xd||{};
+ list.forEach(function(d){var key=String(d.id),rem=r2(dRem(d)),st=dSet(d),nmx=String(d.name||'').trim();if(!nmx)return;
+  if(d.direction=='receivable'){if(!st&&rem>0){recv+=rem;rl.push({n:nmx,a:rem})}return}
+  if(d.direction!='payable')return;
+  var ex=S.d.filter(function(x){return x.src=='debts'&&(x.key==key||(!x.key&&x.n.toLowerCase()==nmx.toLowerCase()))})[0];
+  if(st||!(rem>0)){if(ex&&!ex.pay.length){S.d=S.d.filter(function(x){return x!==ex});changed=true}return}
+  if(S.xd[key])return;var due=dDue(d);
+  if(ex){if(ex.pay.length)return;if(ex.a!=rem||ex.due!=due||ex.key!=key||ex.n!=nmx){ex.a=rem;ex.due=due;ex.key=key;ex.n=nmx;changed=true}return}
+  if(S.d.some(function(x){return !x.src&&x.n.toLowerCase()==nmx.toLowerCase()}))return;
+  S.d.push({id:uid(),n:nmx,a:rem,pay:[],due:due,src:'debts',key:key});changed=true});
+ rl.sort(function(a,b){return b.a-a.a});recv=r2(recv);
+ var sig=function(x){return x?x.recv+'|'+(x.list||[]).map(function(i){return i.n+':'+i.a}).join(','):''};
+ var nx={recv:recv,n:rl.length,list:rl,at:td()};if(sig(nx)!=sig(S.x)){S.x=nx;changed=true}
+ LK().debts.note=list.length?'':'No debts found yet. In the Debts app, turn on cloud sync.';
+ return {changed:changed}}
+function lsRead(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null}catch(e){return null}}
+function syncLocal(){var L=LK(),ch=false,now=new Date().toISOString(),s=lsRead('daily_shop_v3'),d=lsRead('shop_debts_v1');
+ L.has={s:!!(s&&Array.isArray(s.history)),d:!!(d&&Array.isArray(d.debts))};
+ if(L.star.on&&L.has.s){if(applyStar(s.history).changed)ch=true;L.star.last=now;L.star.err=''}
+ if(!L.debts.rt&&L.has.d){if(applyDebts(d.debts).changed)ch=true;L.debts.last=now;L.debts.err='';L.debts.note=''}
+ return ch}
+function syncAll(man){if(SY)return;var L=LK(),lch=syncLocal();
+ if(!navigator.onLine){persist();if(lch)save();else lkui();if(man)toast(lch?'Synced from this phone':'Offline. Showing your last synced data');return}
+ if(!man&&Date.now()-LSY<6e4){persist();if(lch)save();else lkui();return}LSY=Date.now();
+ var jobs=[],ch=lch;SY=1;
+ if(L.star.on&&!L.has.s)jobs.push(syncStar().then(function(r){L.star.last=new Date().toISOString();L.star.err='';if(r.changed)ch=true}).catch(function(e){L.star.err=em(e)}));
+ if(L.debts.rt)jobs.push(syncDebts().then(function(r){L.debts.last=new Date().toISOString();L.debts.err='';if(r.changed)ch=true}).catch(function(e){L.debts.err=em(e)}));
+ if(!jobs.length){SY=0;persist();if(ch)save();else lkui();if(man)toast(ch?'Synced. New data added':'Already up to date');return}
+ Promise.all(jobs).then(function(){SY=0;persist();if(ch)save();else lkui();if(man)toast(L.star.err||L.debts.err?'Sync finished with a problem. See the status lines':ch?'Synced. New data added':'Already up to date')})}
+function stTog(){var L=LK();L.star.on=L.star.on?0:1;persist();lkui();if(L.star.on)syncAll(true)}
+function dbSign(){var e0=$('dbe').value.trim(),pw=$('dbp').value;if(!e0||!pw){toast('Enter the email and password');return}
+ if(!navigator.onLine){toast('You need internet to sign in');return}
+ jf('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+FB.debts.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:e0,password:pw,returnSecureToken:true})})
+ .then(function(j){var L=LK().debts;L.rt=j.refreshToken;L.uid=j.localId;L.email=e0;L.err='';DT=j.idToken;DX=Date.now()+(+j.expiresIn||3600)*1000;$('dbp').value='';persist();lkui();toast('Signed in');syncAll(true)})
+ .catch(function(e){toast(/PASSWORD|CREDENTIALS|EMAIL|USER/.test(e.message||'')?'Wrong email or password':'Sign-in failed: '+em(e))})}
+function dbOut(){var L=LK().debts;L.rt='';L.uid='';L.err='';L.last='';DT='';persist();lkui();toast('Signed out. Debts already copied here stay.')}
+function lkui(){var L=LK(),t=function(i){return i?new Date(i).toLocaleString():''};
+ if(!$('sts'))return;
+ $('stb').textContent=L.star.on?'On':'Off';
+ $('sts').textContent=!L.star.on?'Off':L.star.err?'⚠ '+L.star.err+(L.star.last?'\nLast sync: '+t(L.star.last):''):L.star.last?'● '+(L.has&&L.has.s?'Read from the Star Shop app on this phone':'Synced from Firebase')+' · '+t(L.star.last):(L.has&&!L.has.s?'Star Shop data not found on this web address yet. It also works through Firebase when you are online.':'● On · waiting for the first sync');
+ $('dbs').textContent=L.debts.rt?(L.debts.err?'⚠ '+L.debts.err:L.debts.last?'● Synced from the cloud account · '+t(L.debts.last):'● Signed in · waiting for the first sync'):(L.has&&L.has.d?'● Read from the Debts app on this phone'+(L.debts.last?' · '+t(L.debts.last):''):'Debts app data not found. Put MyMoneyBook on the same web address as the Debts app, or import a backup file below.')
+ $('dbl').classList.toggle('hide',!!L.debts.rt);$('dbo').classList.toggle('hide',!L.debts.rt)}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)syncAll(false)});
+addEventListener('online',function(){syncAll(false)});
+addEventListener('storage',function(e){if(e.key=='shop_debts_v1'||e.key=='daily_shop_v3'){if(syncLocal())save();else lkui()}});
+setInterval(function(){if(!document.hidden)syncAll(false)},3e5);
+setTimeout(function(){syncAll(false)},1500);
+/* ===== Connected apps (read-only, merge-only) ===== */
+function rawDate(v){return typeof v=='number'?v:sv(v)}
+async function starIn(inp){var fl=inp.files[0];inp.value='';if(!fl)return;
+ try{var SH=await xread(fl),r=(SH['history']||[]).filter(Boolean);
+  if(r.length<2)throw new Error('This does not look like a Star Shop backup.\n\nIn Star Shop open Import / Export → Export Backup, then choose that .xlsx file here.');
+  var hd=r[0],di=ci0(hd,['date']),gi=ci0(hd,['total profit']),xi=ci0(hd,['expenses']),ni=ci0(hd,['net profit']);
+  if(di<0||gi<0||ni<0)throw new Error('This does not look like a Star Shop backup (columns Date, Total Profit, Expenses, Net Profit are needed).');
+  var own={};S.p.forEach(function(x){if(!x.src)own[x.dt]=1});
+  var P=[],E=[],days={},kept=0,tp=0,te=0;
+  r.slice(1).forEach(function(w){var raw=rawDate(w[di]);if(typeof raw=='string'&&/[(]/.test(raw))return;var dt=dStrict(raw);if(!dt)return;
+   var g=nm(w[gi]),ex=xi>-1?nm(w[xi]):0,net=nm(w[ni]),rent=Math.max(0,Math.round((g-ex-net)*100)/100);
+   if(own[dt]){kept++;return}
+   if(g>0){P.push({id:uid(),a:g,dt:dt,n:'Star Shop',src:'star'});days[dt]=1;tp+=g}
+   if(ex>0){E.push({id:uid(),a:ex,dt:dt,n:'Shop expenses (Star Shop)',c:'Shop',src:'star'});days[dt]=1;te+=ex}
+   if(rent>0){E.push({id:uid(),a:rent,dt:dt,n:'Shop rent (Star Shop)',c:'Shop',src:'star'});days[dt]=1;te+=rent}});
+  var ds2=Object.keys(days).sort();
+  if(!ds2.length)throw new Error(kept?'Every day in this file already has your own profit entry here, so nothing was added.':'No days with profit were found in this file.');
+  if(!confirm('Star Shop file found.\n\nDays to add: '+ds2.length+' ('+ds2[0]+' to '+ds2[ds2.length-1]+')\nProfit: '+f(tp)+'\nExpenses + rent: '+f(te)+(kept?'\n\n'+kept+' day(s) already have your own profit entry. They are kept as they are.':'')+'\n\nYour own entries are never changed. Earlier Star Shop imports are refreshed. Add these days?'))return;
+  snap(true);S.p=S.p.filter(function(x){return x.src!='star'}).concat(P);S.e=S.e.filter(function(x){return x.src!='star'}).concat(E);save();toast('Star Shop: '+ds2.length+' days added')}
+ catch(x){alert(x.message||'Could not read this file')}}
+async function debtsIn(inp){var fl=inp.files[0];inp.value='';if(!fl)return;
+ try{var SH=await xread(fl),r=(SH['people']||[]).filter(Boolean);
+  if(!r.length)throw new Error('This does not look like a Debts app backup.\n\nIn the Debts app open Backup → Export Backup (.xlsx), then choose that file here.');
+  var hd=r[0],ni=ci0(hd,['name']),di=ci0(hd,['direction']),ri=ci0(hd,['remaining']),si=ci0(hd,['status']),ui=ci0(hd,['due date']);
+  if(ni<0||di<0||ri<0)throw new Error('This does not look like a Debts app backup (columns Name, Direction, Remaining are needed).');
+  var add=[],upd=0,kept=0,recv=0,rn=0,owe=0;
+  r.slice(1).forEach(function(w){var n=sv(w[ni]),a=nm(w[ri]),dir=sv(w[di]).toLowerCase(),st=sv(w[si]).toLowerCase();if(!n||!(a>0)||st=='settled')return;
+   if(dir.indexOf('receiv')>-1){recv+=a;rn++;return}
+   var due=w[ui]?dStrict(w[ui]):'',ex=S.d.filter(function(d){return d.src=='debts'&&d.n.toLowerCase()==n.toLowerCase()})[0];owe+=a;
+   if(ex){if(ex.pay.length){kept++;return}ex.a=a;ex.due=due;upd++;return}
+   if(S.d.some(function(d){return !d.src&&d.n.toLowerCase()==n.toLowerCase()})){kept++;return}
+   add.push({id:uid(),n:n,a:a,pay:[],due:due,src:'debts'})});
+  if(!add.length&&!upd&&!recv)throw new Error('Nothing to bring in. No unpaid debts were found in this file.');
+  if(!confirm('Debts app file found.\n\nYou owe: '+(add.length+upd+kept)+' people'+(add.length?'\nNew debts to add: '+add.length:'')+(upd?'\nUpdated amounts: '+upd:'')+(kept?'\nKept as they are (you edited them or they already exist here): '+kept:'')+'\n\nCustomers owe you: '+f(recv)+' ('+rn+' customers). This is only shown on the Debts tab, it does not change your available fund.\n\nContinue? Nothing in the Debts app changes, and your own entries are never replaced.'))return;
+  snap(true);S.d=S.d.concat(add);S.x={recv:recv,n:rn,at:td()};save();toast('Debts app: '+add.length+' added, '+upd+' updated')}
+ catch(x){alert(x.message||'Could not read this file')}}
 /* ===== Excel export / import (no internet needed) ===== */
 var MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',CT=null;
 function crc(b){if(!CT){CT=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CT[n]=c>>>0}}var c=-1;for(var i=0;i<b.length;i++)c=CT[(c^b[i])&255]^(c>>>8);return (c^-1)>>>0}
@@ -384,15 +567,18 @@ function dStrict(v){if(typeof v=='number')return v>20000&&v<90000?new Date(Date.
 function dOf(v){return dStrict(v)||td()}
 function nm(v){var n=typeof v=='number'?v:parseFloat(dg(v==null?'':v).replace(/,/g,''));return isFinite(n)?n:0}
 function sv(v){return v==null?'':String(v).trim()}
-function ci0(hd,al){for(var i=0;i<hd.length;i++){var t=sv(hd[i]).toLowerCase();for(var k=0;k<al.length;k++)if(t&&t.indexOf(al[k])>-1)return i}return -1}
-async function xin(inp){var fl=inp.files[0];inp.value='';if(!fl)return;
- try{if(/\.xls$/i.test(fl.name))throw new Error('This is the old .xls format. Open it in Excel and use Save As → .xlsx, then try again.');if(/\.csv$/i.test(fl.name))throw new Error('CSV is not supported. Open it in Excel and use Save As → .xlsx, then try again.');if(!window.DecompressionStream)throw new Error('This browser cannot read Excel files');
+async function xread(fl){if(/\.xls$/i.test(fl.name))throw new Error('This is the old .xls format. Open it in Excel and use Save As → .xlsx, then try again.');if(!window.DecompressionStream)throw new Error('This browser cannot read Excel files');
   var z=await unzip(await fl.arrayBuffer()),T={},ss=[],SH={},i;
   if(!z['xl/workbook.xml'])throw new Error('Not an Excel (.xlsx) file');
   var rs=xml(z['xl/_rels/workbook.xml.rels']).getElementsByTagNameNS('*','Relationship');for(i=0;i<rs.length;i++)T[rs[i].getAttribute('Id')]=rs[i].getAttribute('Target');
   if(z['xl/sharedStrings.xml']){var si=xml(z['xl/sharedStrings.xml']).getElementsByTagNameNS('*','si');for(i=0;i<si.length;i++)ss.push(tx(si[i]))}
   var sh=xml(z['xl/workbook.xml']).getElementsByTagNameNS('*','sheet');
   for(i=0;i<sh.length;i++){var tg=T[sh[i].getAttribute('r:id')];if(!tg)continue;tg=tg.replace(/^\//,'');if(tg.indexOf('xl/')!=0)tg='xl/'+tg;if(z[tg])SH[sh[i].getAttribute('name').toLowerCase()]=sheetRows(xml(z[tg]),ss)}
+  return SH}
+function ci0(hd,al){for(var i=0;i<hd.length;i++){var t=sv(hd[i]).toLowerCase();for(var k=0;k<al.length;k++)if(t&&t.indexOf(al[k])>-1)return i}return -1}
+async function xin(inp){var fl=inp.files[0];inp.value='';if(!fl)return;
+ try{if(/\.xls$/i.test(fl.name))throw new Error('This is the old .xls format. Open it in Excel and use Save As → .xlsx, then try again.');if(/\.csv$/i.test(fl.name))throw new Error('CSV is not supported. Open it in Excel and use Save As → .xlsx, then try again.');if(!window.DecompressionStream)throw new Error('This browser cannot read Excel files');
+  var SH=await xread(fl),i;
   var F=[],P=[],E=[],D=[],names=Object.keys(SH),DL=null;
   names.forEach(function(n){if(DL)return;var r=SH[n].filter(Boolean);for(var i=0;i<Math.min(r.length,25);i++){var s=Array.from(r[i],function(c){return sv(c).toLowerCase()}).join('|');if(s.indexOf('profit')>-1&&/expen|spend/.test(s)){DL={n:n,h:r[i],r:r.slice(i+1)};return}}});
   if(DL){var hd=DL.h,pc=ci0(hd,['profit']),xc=ci0(hd,['expen','spend']),nc=ci0(hd,['desc','detail','note','item']),dc=ci0(hd,['date']),mx=0,best=0,c,skip=0;
@@ -424,7 +610,7 @@ async function xin(inp){var fl=inp.files[0];inp.value='';if(!fl)return;
 /* ===== Automatic backup + Google Drive ===== */
 var SK='moneybook1_snaps',SC='https://www.googleapis.com/auth/drive.file',FN='MoneyBook-backup.json',GT=null,GX=0,GF=0,GQ=null,LU='',BT=0;
 function G(){return S.g||(S.g={cid:'',on:0,fid:'',last:'',err:'',pend:0})}
-function bk(){var c={};for(var k in S)if(k!='g')c[k]=S[k];return JSON.stringify(c)}
+function bk(){var c={};for(var k in S)if(k!='g'&&k!='lk')c[k]=S[k];return JSON.stringify(c)}
 function empty(){return S.p.length+S.e.length+S.d.length+(S.f||[]).length==0}
 function snaps(){try{return JSON.parse(localStorage.getItem(SK)||'[]')}catch(x){return []}}
 function snapRaw(s){var a=snaps();a.push({t:Date.now(),d:s});a=a.slice(-5);try{localStorage.setItem(SK,JSON.stringify(a))}catch(x){}}
@@ -432,7 +618,7 @@ function snap(force){if(empty())return;var a=snaps(),s=bk(),l=a[a.length-1];if(l
 function snUI(){var a=snaps(),h='';for(var i=a.length-1;i>=0;i--){var n=0;try{var d=JSON.parse(a[i].d);n=d.p.length+d.e.length+d.d.length+(d.f||[]).length}catch(x){}
  h+='<div class="it"><div>'+new Date(a[i].t).toLocaleString()+'<div class="mut">'+n+' records</div></div><button class="g" onclick="arm(this,function(){rs('+i+')},\'Tap again\')">Restore</button></div>'}
  $('sn').innerHTML=h||'<div class="mut">No automatic copies yet. The first one appears after you add a record.</div>'}
-function applyD(d){if(!(d&&d.p&&d.e&&d.d))return 0;snap(true);var g=S.g;S=d;S.car=S.car||{n:'',p:0};S.f=S.f||[];S.g=g;save();return 1}
+function applyD(d){if(!(d&&d.p&&d.e&&d.d))return 0;snap(true);var g=S.g,lk=S.lk;S=d;S.car=S.car||{n:'',p:0};S.f=S.f||[];S.g=g;S.lk=lk;save();return 1}
 function rs(i){var a=snaps();if(!a[i])return;var d;try{d=JSON.parse(a[i].d)}catch(x){return toast('Copy is damaged')}if(applyD(d))toast('Automatic copy restored')}
 function shareBk(){var fn='money-book-'+td()+'.json',file;try{file=new File([bk()],fn,{type:'application/json'})}catch(x){}
  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){S.lb=td();persist();gui();navigator.share({files:[file],title:'Money Book backup'}).catch(function(){})}else toast('Sharing not supported here. Use Save backup file.')}

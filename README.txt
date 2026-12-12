@@ -1,4 +1,4 @@
-MONEY CORE - works offline. Google Drive backup is optional and needs internet only when it syncs.
+MONEYBOOK - works offline. Google Drive backup is optional and needs internet only when it syncs.
 
 HOW TO USE
 1. Open index.html in Chrome / Edge / Firefox. It works with airplane mode on.
