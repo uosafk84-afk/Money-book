@@ -31,3 +31,11 @@ GOOGLE DRIVE SETUP (one time)
    Authorized JavaScript origins = your app address (example https://myname.netlify.app), no slash at the end.
 5. Copy the Client ID, paste it in History > Google Drive backup, tap Connect.
 The app only sees its own backup file, not the rest of your Drive.
+
+OVERALL WEALTH (Today tab)
+- Overall wealth = cash on hand + inventory + money customers owe you - money you owe people.
+- Cash on hand is only what you type in MoneyBook. Nothing from the Debts app is added to it, and the Debts app's own cash is not read.
+- Inventory is read from the Debts app (quantity x value per unit). It is read-only, like the other sync.
+- Green dot = customers who owe you. Red dot = people you owe.
+- The car plan and target graph use cash + inventory + owed to you against debts + car price.
+- When a customer pays you, their balance drops in the Debts app. Add that money to your cash in MoneyBook yourself (Add fund or Income).
