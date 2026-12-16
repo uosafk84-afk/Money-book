@@ -39,3 +39,15 @@ OVERALL WEALTH (Today tab)
 - Green dot = customers who owe you. Red dot = people you owe.
 - The car plan and target graph use cash + inventory + owed to you against debts + car price.
 - When a customer pays you, their balance drops in the Debts app. Add that money to your cash in MoneyBook yourself (Add fund or Income).
+
+OVERVIEW TAB (new)
+- Cash on hand at the top (tap to edit), then Overall wealth, a 7-day profit/expense graph, a Days table (day name, date, profit, expense, description) and two tables: People I owe (red dot) and Owe me (green dot).
+- Days, people I owe and customers who owe you fill in automatically from Star Shop and the Debts app on every sync.
+- Edits: profit/expense/description per day, cash on hand, and rows you add yourself. Editing a day's profit or expense keeps that day from being overwritten by the next Star Shop sync.
+- Rows marked as synced come from the Debts app and refresh by themselves.
+
+OVERVIEW TAB, FINAL (version 19)
+- Hero card: Cash on hand (tap to edit, wealth updates as you type) with tiles for Owed to me, I owe and Inventory.
+- Overall wealth card with a bar showing cash, inventory and money owed to you, and a red line for what you owe.
+- Inventory table (view only, product / qty / each / total) read from the Debts app; its total is counted in overall wealth.
+- Last 7 days graph, Days table, and separate full-width tables for People I owe and People who owe me (Source column: Synced or Mine).
