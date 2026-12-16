@@ -51,3 +51,8 @@ OVERVIEW TAB, FINAL (version 19)
 - Overall wealth card with a bar showing cash, inventory and money owed to you, and a red line for what you owe.
 - Inventory table (view only, product / qty / each / total) read from the Debts app; its total is counted in overall wealth.
 - Last 7 days graph, Days table, and separate full-width tables for People I owe and People who owe me (Source column: Synced or Mine).
+
+CASH ON HAND (version 20)
+- Cash on hand is only the number you type in the Overview tab. It is never changed by profit, expenses, debts or any sync.
+- The first time you open version 20, it starts from your current available fund once, then it is only what you type.
+- Overall wealth and the car plan use this typed cash. The Today tab's "Available fund" is still the calculated number.

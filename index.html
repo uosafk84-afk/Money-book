@@ -317,7 +317,7 @@ details{margin-top:12px}summary{color:var(--ac);font-size:13px;font-weight:700;c
    <li><b>Credentials → Create credentials → OAuth client ID → Web application.</b> Under <b>Authorized JavaScript origins</b> add your app address (for example https://myname.netlify.app) with no slash at the end.</li>
    <li>Copy the <b>Client ID</b> (ends with .apps.googleusercontent.com), paste it above and tap <b>Connect Google Drive</b>. Approve access.</li>
   </ol><div class="mut">The app can only see its own file, MoneyBook-backup.json. Not your other Drive files.</div></details></div>
- <div class="card" data-k="set"><h2>Settings</h2><div class="mut" style="margin-bottom:6px">Appearance</div><div class="chips" id="tm"></div><div class="hide" id="ts"></div><div style="height:8px"></div><div class="mut">Currency name</div><input id="cur" placeholder="AFN"><button class="g" onclick="setCur()">Save currency</button><div style="height:14px"></div><div class="mut" style="margin-bottom:10px">App version 19 · Crystal Ledger design</div><button class="red" onclick="arm(this,wipe,'Tap again to ERASE ALL')">Erase all data</button></div>
+ <div class="card" data-k="set"><h2>Settings</h2><div class="mut" style="margin-bottom:6px">Appearance</div><div class="chips" id="tm"></div><div class="hide" id="ts"></div><div style="height:8px"></div><div class="mut">Currency name</div><input id="cur" placeholder="AFN"><button class="g" onclick="setCur()">Save currency</button><div style="height:14px"></div><div class="mut" style="margin-bottom:10px">App version 20 · Crystal Ledger design</div><button class="red" onclick="arm(this,wipe,'Tap again to ERASE ALL')">Erase all data</button></div>
 </div>
 <div id="debts" class="hide">
  <div id="xr"></div>
@@ -389,7 +389,7 @@ function ovComp(c,inv,re,ow){var A=(Math.max(0,c)+inv+re)||1,pc=function(v){retu
  return '<div class="bar"><i style="width:'+pc(Math.max(0,c))+';background:var(--ac)"></i><i style="width:'+pc(inv)+';background:#f5b84b"></i><i style="width:'+pc(re)+';background:var(--grn)"></i></div><div class="bar2"><i style="width:'+Math.min(100,ow/A*100).toFixed(1)+'%"></i></div>'}
 function ovLive(v){var b=$('ovBig');if(!b)return;var x=XV(),o=owed(),c=parseFloat(v)||0,w=c+x.inv+x.recv-o,pos=w>=0,q=$('ovPos');
  b.textContent=f(w);b.className=pos?'p':'e';q.textContent=pos?'✓ You are positive':'⚠ You are negative';q.className=pos?'p':'e';$('ovCashV').textContent=f(c);$('ovBar').innerHTML=ovComp(c,x.inv,x.recv,o)}
-function ovUI(){var el=$('ov');if(!el)return;var a=document.activeElement;if(a&&el.contains(a)&&a.tagName=='INPUT')return;
+function ovUI(){var el=$('ov');if(!el)return;if(S.cashOn===undefined||S.cashOn===null){S.cashOn=r2(bal());persist()}var a=document.activeElement;if(a&&el.contains(a)&&a.tagName=='INPUT')return;
  S.dn=S.dn||{};S.xm=S.xm||[];var W=wealth(),x=S.x||{},items=x.items||[],k=[],i;
  for(i=OVN-1;i>=0;i--)k.push(dkey(i));
  var P=function(d){return sum(S.p.filter(function(y){return y.dt==d}))},E=function(d){return sum(S.e.filter(function(y){return y.dt==d}))};
@@ -412,8 +412,8 @@ function ovUI(){var el=$('ov');if(!el)return;var a=document.activeElement;if(a&&
   +S.xm.map(function(r){return '<tr><td><input value="'+esc(r.n)+'" placeholder="Name" onchange="ovXn('+r.id+',this.value)"></td><td><input class="n" style="color:var(--grn)" type="number" inputmode="decimal" value="'+r.a+'" onchange="ovXa('+r.id+',this.value)"></td><td><span class="sy2">Mine</span></td><td><button class="xx" onclick="ovXr('+r.id+')" aria-label="Remove">×</button></td></tr>'}).join('');
  var inv=items.map(function(r){return '<tr><td><span style="'+ptd+';display:block">'+esc(r.n)+'</span></td><td class="n" style="color:var(--mut)">'+nf(r.q)+'</td><td class="n" style="color:var(--mut)">'+nf(r.u)+'</td><td class="n" style="font-weight:700;padding-right:6px">'+nf(r.q*r.u)+'</td></tr>'}).join('');
  var pos=W.total>=0,th='<thead><tr><th>Name</th><th class="n">Amount</th><th>Source</th><th></th></tr></thead>';
- el.innerHTML='<div class="hero"><div class="heroEye"><span>✎ Cash on hand · tap to edit</span></div><input type="number" inputmode="decimal" value="'+(Math.round(W.cash*100)/100)+'" oninput="ovLive(this.value)" onchange="ovCash(this.value)" aria-label="Cash on hand, editable">'
- +'<div class="tiles"><div><i class="dt g"></i>Owed to me<b>'+nf(W.recv)+'</b></div><div><i class="dt r"></i>I owe<b>'+nf(W.owe)+'</b></div><div>Inventory<b>'+nf(W.inv)+'</b></div></div><div class="sy">Overall wealth updates as you type'+(x.at?' · last synced data '+x.at:'')+'</div></div>'
+ el.innerHTML='<div class="hero"><div class="heroEye"><span>✎ Cash on hand · you type it</span></div><input type="number" inputmode="decimal" value="'+(Math.round(W.cash*100)/100)+'" oninput="ovLive(this.value)" onchange="ovCash(this.value)" aria-label="Cash on hand, editable">'
+ +'<div class="tiles"><div><i class="dt g"></i>Owed to me<b>'+nf(W.recv)+'</b></div><div><i class="dt r"></i>I owe<b>'+nf(W.owe)+'</b></div><div>Inventory<b>'+nf(W.inv)+'</b></div></div><div class="sy">Cash is only what you type. Overall wealth updates as you type'+(x.at?' · last synced data '+x.at:'')+'</div></div>'
  +'<div class="card"><h2>Overall wealth</h2><div id="ovBig" class="'+(pos?'p':'e')+'" style="font-size:30px;font-weight:800">'+f(W.total)+'</div><div id="ovPos" class="'+(pos?'p':'e')+'" style="margin:0 0 4px;font-size:13px">'+(pos?'✓ You are positive':'⚠ You are negative')+'</div><div id="ovBar">'+ovComp(W.cash,W.inv,W.recv,W.owe)+'</div>'
  +'<div class="wr"><span><i class="dt" style="background:var(--ac)"></i>Cash on hand</span><b id="ovCashV">'+f(W.cash)+'</b></div>'
  +'<div class="wr"><span><i class="dt" style="background:#f5b84b"></i>＋ Inventory · '+(x.invn||0)+' products</span><b class="p">'+f(W.inv)+'</b></div>'
@@ -425,7 +425,7 @@ function ovUI(){var el=$('ov');if(!el)return;var a=document.activeElement;if(a&&
  +'<div class="card"><h2><i class="dt r"></i>People I owe</h2><div class="ovs"><table class="ot" style="min-width:300px">'+th+'<tbody>'+owe+'<tr class="tt"><td>Total</td><td class="n" style="color:var(--red)">'+nf(W.owe)+'</td><td></td><td></td></tr></tbody></table></div><button onclick="ovDadd()" style="width:100%;margin-top:10px">+ Add person</button></div>'
  +'<div class="card"><h2><i class="dt g"></i>People who owe me</h2><div class="ovs"><table class="ot" style="min-width:300px">'+th+'<tbody>'+rl+'<tr class="tt"><td>Total</td><td class="n" style="color:var(--grn)">'+nf(W.recv)+'</td><td></td><td></td></tr></tbody></table></div><button onclick="ovXadd()" style="width:100%;margin-top:10px">+ Add person</button></div>'
  +'<div class="mut" style="margin:0 2px 90px;font-size:12px">Rows marked Synced refresh from your other apps automatically. Rows you add yourself are fully editable.</div>'}
-function ovCash(v){var n=parseFloat(v);if(isNaN(n))return;var d=r2(n-bal());if(!d)return;S.f.push({id:uid(),a:d,dt:td(),n:'Cash adjustment'});save()}
+function ovCash(v){var n=parseFloat(v);if(isNaN(n))return;S.cashOn=r2(n);save()}
 function ovP(d,v){var n=parseFloat(v);if(isNaN(n))return;touchSrc({src:'star',dt:d});var df=r2(n-sum(S.p.filter(function(y){return y.dt==d})));if(!df)return;S.p.push({id:uid(),a:df,dt:d,n:'Edit',src:'adj'});save()}
 function ovE(d,v){var n=parseFloat(v);if(isNaN(n))return;touchSrc({src:'star',dt:d});var df=r2(n-sum(S.e.filter(function(y){return y.dt==d})));if(!df)return;S.e.push({id:uid(),a:df,dt:d,n:'Edit',c:'Other',src:'adj'});save()}
 function ovN(d,v){S.dn=S.dn||{};S.dn[d]=v;save()}
@@ -438,7 +438,8 @@ function ovXn(id,v){S.xm.forEach(function(r){if(r.id==id)r.n=v});save()}
 function ovXa(id,v){var n=parseFloat(v)||0;S.xm.forEach(function(r){if(r.id==id)r.a=n});save()}
 function ovXr(id){S.xm=S.xm.filter(function(r){return r.id!=id});save()}
 function XV(){var x=S.x||{};return {inv:+x.inv||0,recv:(+x.recv||0)+sum(S.xm||[])}}
-function wealth(){var x=XV(),c=bal(),o=owed();return {cash:c,inv:x.inv,recv:x.recv,owe:o,total:c+x.inv+x.recv-o}}
+function CASH(){return (S.cashOn===undefined||S.cashOn===null)?bal():(+S.cashOn||0)}
+function wealth(){var x=XV(),c=CASH(),o=owed();return {cash:c,inv:x.inv,recv:x.recv,owe:o,total:c+x.inv+x.recv-o}}
 function wlUI(){var el=$('wl');if(!el)return;var w=wealth(),x=S.x||{},has=x.inv!==undefined;
  var row=function(l,v,c,d,sub){return '<div class="it"><span>'+(d?'<i class="dt '+d+'"></i>':'')+l+(sub?'<div class="mut">'+sub+'</div>':'')+'</span><b class="'+c+'">'+(v===null?'—':f(v))+'</b></div>'};
  var pos=w.total>=0;
@@ -460,7 +461,7 @@ function render(){
  $('dl').innerHTML=S.d.length?S.d.map(function(d){var l=left(d);return '<div class="card"><div class="it" style="border:0;padding-top:0" onclick="selRow(this)"><b><i class="dt r"></i>'+esc(d.n)+'</b>'+(d.src=='debts'?' <span class="tg" style="color:var(--ac);border-color:var(--ac)">Debts app</span>':'')+'<button class="dl" onclick="event.stopPropagation();arm(this,function(){delD('+d.id+')})">🗑</button></div><div class="mut">Owed '+f(d.a)+(d.due?' · Due '+d.due+(l>0&&d.due<td()?' <span class="e">OVERDUE</span>':''):'')+' · Paid '+f(paid(d))+'</div><div class="bar" style="margin:8px 0"><i style="width:'+Math.min(100,paid(d)/d.a*100)+'%"></i></div>'+
   (l>0?'<b>Left: '+f(l)+'</b><div class="row" style="margin-top:8px"><input id="pay'+d.id+'" type="number" inputmode="decimal" placeholder="Pay amount"><button onclick="payD('+d.id+')">Pay</button></div>':'<b class="p">Fully paid ✓</b>')+'</div>'}).join(''):'<div class="card mut">No debts recorded.</div>';
  $('cn').value=S.car.n||'';$('cp').value=S.car.p||'';
- var dl=S.d.reduce(function(s,d){return s+left(d)},0),cp=S.car.p||0,need=dl+cp,xv=XV(),bw=b+xv.inv+xv.recv,short=Math.max(0,need-bw);
+ var dl=S.d.reduce(function(s,d){return s+left(d)},0),cp=S.car.p||0,need=dl+cp,xv=XV(),bw=CASH()+xv.inv+xv.recv,short=Math.max(0,need-bw);
  var all=S.p.concat(S.e).map(function(x){return x.dt}).sort(),days=1;
  if(all.length){days=Math.min(30,Math.max(1,Math.round((new Date(t)-new Date(all[0]))/864e5)+1))}
  var from=new Date(Date.now()-29*864e5),fs=from.getFullYear()+'-'+String(from.getMonth()+1).padStart(2,'0')+'-'+String(from.getDate()).padStart(2,'0');
