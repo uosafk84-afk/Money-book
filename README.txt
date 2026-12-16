@@ -55,4 +55,5 @@ OVERVIEW TAB, FINAL (version 19)
 CASH ON HAND (version 20)
 - Cash on hand is only the number you type in the Overview tab. It is never changed by profit, expenses, debts or any sync.
 - The first time you open version 20, it starts from your current available fund once, then it is only what you type.
-- Overall wealth and the car plan use this typed cash. The Today tab's "Available fund" is still the calculated number.
+- Today's Available fund, Overall wealth, Free after debts and the car plan all follow this typed cash (version 21).
+- Adding an expense or fund on the Today tab no longer changes cash on hand by itself. Type the new cash number in Overview.

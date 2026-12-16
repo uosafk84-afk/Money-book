@@ -317,7 +317,7 @@ details{margin-top:12px}summary{color:var(--ac);font-size:13px;font-weight:700;c
    <li><b>Credentials → Create credentials → OAuth client ID → Web application.</b> Under <b>Authorized JavaScript origins</b> add your app address (for example https://myname.netlify.app) with no slash at the end.</li>
    <li>Copy the <b>Client ID</b> (ends with .apps.googleusercontent.com), paste it above and tap <b>Connect Google Drive</b>. Approve access.</li>
   </ol><div class="mut">The app can only see its own file, MoneyBook-backup.json. Not your other Drive files.</div></details></div>
- <div class="card" data-k="set"><h2>Settings</h2><div class="mut" style="margin-bottom:6px">Appearance</div><div class="chips" id="tm"></div><div class="hide" id="ts"></div><div style="height:8px"></div><div class="mut">Currency name</div><input id="cur" placeholder="AFN"><button class="g" onclick="setCur()">Save currency</button><div style="height:14px"></div><div class="mut" style="margin-bottom:10px">App version 20 · Crystal Ledger design</div><button class="red" onclick="arm(this,wipe,'Tap again to ERASE ALL')">Erase all data</button></div>
+ <div class="card" data-k="set"><h2>Settings</h2><div class="mut" style="margin-bottom:6px">Appearance</div><div class="chips" id="tm"></div><div class="hide" id="ts"></div><div style="height:8px"></div><div class="mut">Currency name</div><input id="cur" placeholder="AFN"><button class="g" onclick="setCur()">Save currency</button><div style="height:14px"></div><div class="mut" style="margin-bottom:10px">App version 21 · Crystal Ledger design</div><button class="red" onclick="arm(this,wipe,'Tap again to ERASE ALL')">Erase all data</button></div>
 </div>
 <div id="debts" class="hide">
  <div id="xr"></div>
@@ -379,7 +379,8 @@ function touchSrc(x){if(x&&x.src=='star'){S.xs=S.xs||{};S.xs[x.dt]=1;S.p.concat(
 function del(k,id){touchSrc(S[k].find(function(x){return x.id==id}));S[k]=S[k].filter(function(x){return x.id!=id});save()}
 function saveC(){S.car={n:$('cn').value,p:+$('cp').value||0};save()}
 function owed(){return S.d.reduce(function(s,d){return s+left(d)},0)}
-function bal(){return sum(S.f)+sum(S.p)-sum(S.e)-S.d.reduce(function(s,d){return s+paid(d)},0)}
+function balCalc(){return sum(S.f)+sum(S.p)-sum(S.e)-S.d.reduce(function(s,d){return s+paid(d)},0)}
+function bal(){return (S.cashOn===undefined||S.cashOn===null)?balCalc():(+S.cashOn||0)}
 
 var OVN=10;
 function dkey(i){var d=new Date();d.setDate(d.getDate()-i);return ds(d)}
@@ -389,7 +390,7 @@ function ovComp(c,inv,re,ow){var A=(Math.max(0,c)+inv+re)||1,pc=function(v){retu
  return '<div class="bar"><i style="width:'+pc(Math.max(0,c))+';background:var(--ac)"></i><i style="width:'+pc(inv)+';background:#f5b84b"></i><i style="width:'+pc(re)+';background:var(--grn)"></i></div><div class="bar2"><i style="width:'+Math.min(100,ow/A*100).toFixed(1)+'%"></i></div>'}
 function ovLive(v){var b=$('ovBig');if(!b)return;var x=XV(),o=owed(),c=parseFloat(v)||0,w=c+x.inv+x.recv-o,pos=w>=0,q=$('ovPos');
  b.textContent=f(w);b.className=pos?'p':'e';q.textContent=pos?'✓ You are positive':'⚠ You are negative';q.className=pos?'p':'e';$('ovCashV').textContent=f(c);$('ovBar').innerHTML=ovComp(c,x.inv,x.recv,o)}
-function ovUI(){var el=$('ov');if(!el)return;if(S.cashOn===undefined||S.cashOn===null){S.cashOn=r2(bal());persist()}var a=document.activeElement;if(a&&el.contains(a)&&a.tagName=='INPUT')return;
+function ovUI(){var el=$('ov');if(!el)return;if(S.cashOn===undefined||S.cashOn===null){S.cashOn=r2(balCalc());persist()}var a=document.activeElement;if(a&&el.contains(a)&&a.tagName=='INPUT')return;
  S.dn=S.dn||{};S.xm=S.xm||[];var W=wealth(),x=S.x||{},items=x.items||[],k=[],i;
  for(i=OVN-1;i>=0;i--)k.push(dkey(i));
  var P=function(d){return sum(S.p.filter(function(y){return y.dt==d}))},E=function(d){return sum(S.e.filter(function(y){return y.dt==d}))};
@@ -438,7 +439,7 @@ function ovXn(id,v){S.xm.forEach(function(r){if(r.id==id)r.n=v});save()}
 function ovXa(id,v){var n=parseFloat(v)||0;S.xm.forEach(function(r){if(r.id==id)r.a=n});save()}
 function ovXr(id){S.xm=S.xm.filter(function(r){return r.id!=id});save()}
 function XV(){var x=S.x||{};return {inv:+x.inv||0,recv:(+x.recv||0)+sum(S.xm||[])}}
-function CASH(){return (S.cashOn===undefined||S.cashOn===null)?bal():(+S.cashOn||0)}
+function CASH(){return bal()}
 function wealth(){var x=XV(),c=CASH(),o=owed();return {cash:c,inv:x.inv,recv:x.recv,owe:o,total:c+x.inv+x.recv-o}}
 function wlUI(){var el=$('wl');if(!el)return;var w=wealth(),x=S.x||{},has=x.inv!==undefined;
  var row=function(l,v,c,d,sub){return '<div class="it"><span>'+(d?'<i class="dt '+d+'"></i>':'')+l+(sub?'<div class="mut">'+sub+'</div>':'')+'</span><b class="'+c+'">'+(v===null?'—':f(v))+'</b></div>'};
@@ -537,8 +538,8 @@ function extras(){
  chips();
  $('fc').innerHTML=['All'].concat(CATS).map(function(c){var on=(c=='All'&&!CF)||c==CF;return '<button type="button" class="ch'+(on?' on':'')+'" style="--c:'+(CC[c]||'#12b5d8')+'" onclick="CF=\''+(c=='All'?'':c)+'\';render()">'+c+'</button>'}).join('');
  $('fl').innerHTML=flow();$('dn2').innerHTML=donut();$('tr').innerHTML=trend(0);
- var ta=sum(S.d),cp0=S.car.p||0,tgt=ta+cp0,sv0=sum(S.f)+sum(S.p)-sum(S.e)+XV().inv+XV().recv;
- $('cg').innerHTML=cp0?'<div class="mut">Saved so far (funds + profit − spending + inventory + owed to you): <b>'+f(sv0)+'</b> of <b>'+f(tgt)+'</b> ('+Math.max(0,Math.round(sv0/tgt*100))+'%)<br>Target = all debts '+f(ta)+' + car '+f(cp0)+'</div>'+trend(tgt):'<div class="mut">Enter your car price above to see the target graph.</div>';
+ var ta=sum(S.d),cp0=S.car.p||0,tgt=ta+cp0,sv0=bal()+XV().inv+XV().recv;
+ $('cg').innerHTML=cp0?'<div class="mut">Saved so far (cash on hand + inventory + owed to you): <b>'+f(sv0)+'</b> of <b>'+f(tgt)+'</b> ('+Math.max(0,Math.round(sv0/tgt*100))+'%)<br>Target = all debts '+f(ta)+' + car '+f(cp0)+'</div>'+trend(tgt):'<div class="mut">Enter your car price above to see the target graph.</div>';
  var T6=['Record every purchase the same day, so nothing is forgotten.','Pick Shop, Home or Personal each time to see where money really goes.','Pay small debts first to clear them faster.','Connect Google Drive in History for automatic backups.','Check the Charts tab at the end of the month.','Set your car price to watch the target graph.'];
  $('tip').textContent='Tip: '+T6[Math.floor(Date.now()/864e5)%T6.length];
  var tpf=sum(S.p.filter(function(x){return x.dt==t})),tef=sum(S.e.filter(function(x){return x.dt==t}));
