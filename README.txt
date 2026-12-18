@@ -96,3 +96,8 @@ UPDATE (version 28)
 - The Zero buttons were removed. Each name keeps their own "counts from" date, and shares start from that date.
 - The "Each month" table now reads from the oldest month at the top to the newest at the bottom.
 - Left to give = Earned - Paid. Enter each payment you make in Share payments and the rest is what you still owe them.
+
+UPDATE (version 29)
+- "Each month" table is now grouped by year. The current year shows by default with a "Total <year>" row at the bottom. Tap the small "Past years" button (top right of the card) to show every earlier year, each in its own block with its own total. Tap again to hide.
+- Share payments: every payment now has a round red ✕ button on its left. Tap it and confirm to remove that payment. Payments are shown as small cards so nothing is hidden off-screen.
+- Saida is shown in green and Amma in purple/pink everywhere: Days table, Each month table, Share payments, and the names in the settings card.
