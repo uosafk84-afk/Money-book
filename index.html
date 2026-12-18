@@ -267,6 +267,9 @@ details{margin-top:12px}summary{color:var(--ac);font-size:13px;font-weight:700;c
 #ov .ot tbody tr:nth-child(even) td{background:rgba(127,127,127,.05)}
 #ov .sy2{display:inline-block;background:var(--in);border-radius:99px;padding:3px 8px;font-size:10px;color:var(--mut)}
 #ov .wr{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--bd)}
+#ov .ot select{background:transparent;border:1px solid transparent;border-radius:8px;padding:8px 4px;font-size:13px;color:var(--tx);width:100%;min-width:0;box-shadow:none}
+#ov .ot select:focus{background:var(--in);border-color:var(--ac);outline:0}
+#ov .ot tr.old td{opacity:.5}
 </style></head><body><div id="splash"><span class="lg"></span><b>MoneyBook</b><small>Daily · Home · Shop</small></div><main>
 <header class="topbar"><div class="brand"><span class="lg"></span><div style="min-width:0"><div class="brandName">MoneyBook</div><div class="brandSub">Personal finance <span id="net" class="net"></span></div></div></div><div class="topActions"><button type="button" class="iconBtn" id="tgl" onclick="flipMode()" aria-label="Switch light or dark"></button><button type="button" class="iconBtn pri" onclick="sheet('out')" aria-label="Add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></header>
 <div id="home">
@@ -317,7 +320,7 @@ details{margin-top:12px}summary{color:var(--ac);font-size:13px;font-weight:700;c
    <li><b>Credentials → Create credentials → OAuth client ID → Web application.</b> Under <b>Authorized JavaScript origins</b> add your app address (for example https://myname.netlify.app) with no slash at the end.</li>
    <li>Copy the <b>Client ID</b> (ends with .apps.googleusercontent.com), paste it above and tap <b>Connect Google Drive</b>. Approve access.</li>
   </ol><div class="mut">The app can only see its own file, MoneyBook-backup.json. Not your other Drive files.</div></details></div>
- <div class="card" data-k="set"><h2>Settings</h2><div class="mut" style="margin-bottom:6px">Appearance</div><div class="chips" id="tm"></div><div class="hide" id="ts"></div><div style="height:8px"></div><div class="mut">Currency name</div><input id="cur" placeholder="AFN"><button class="g" onclick="setCur()">Save currency</button><div style="height:14px"></div><div class="mut" style="margin-bottom:10px">App version 21 · Crystal Ledger design</div><button class="red" onclick="arm(this,wipe,'Tap again to ERASE ALL')">Erase all data</button></div>
+ <div class="card" data-k="set"><h2>Settings</h2><div class="mut" style="margin-bottom:6px">Appearance</div><div class="chips" id="tm"></div><div class="hide" id="ts"></div><div style="height:8px"></div><div class="mut">Currency name</div><input id="cur" placeholder="AFN"><button class="g" onclick="setCur()">Save currency</button><div style="height:14px"></div><div class="mut" style="margin-bottom:10px">App version 26 · Crystal Ledger design</div><button class="red" onclick="arm(this,wipe,'Tap again to ERASE ALL')">Erase all data</button></div>
 </div>
 <div id="debts" class="hide">
  <div id="xr"></div>
@@ -387,25 +390,31 @@ function dkey(i){var d=new Date();d.setDate(d.getDate()-i);return ds(d)}
 function fday(d){return new Date(d+'T00:00:00')}
 function nf(n){return Math.round(n).toLocaleString('en-US')}
 function ovComp(c,inv,re,ow){var A=(Math.max(0,c)+inv+re)||1,pc=function(v){return (v/A*100).toFixed(1)+'%'};
- return '<div class="bar"><i style="width:'+pc(Math.max(0,c))+';background:var(--ac)"></i><i style="width:'+pc(inv)+';background:#f5b84b"></i><i style="width:'+pc(re)+';background:var(--grn)"></i></div><div class="bar2"><i style="width:'+Math.min(100,ow/A*100).toFixed(1)+'%"></i></div>'}
-function ovLive(v){var b=$('ovBig');if(!b)return;var x=XV(),o=owed(),c=parseFloat(v)||0,w=c+x.inv+x.recv-o,pos=w>=0,q=$('ovPos');
- b.textContent=f(w);b.className=pos?'p':'e';q.textContent=pos?'✓ You are positive':'⚠ You are negative';q.className=pos?'p':'e';$('ovCashV').textContent=f(c);$('ovBar').innerHTML=ovComp(c,x.inv,x.recv,o)}
+ return '<div class="bar"><i style="width:'+pc(Math.max(0,c))+';background:var(--ac)"></i><i style="width:'+pc(inv)+';background:#f5b84b"></i><i style="width:'+pc(re)+';background:var(--grn)"></i></div><div class="bar2"><i style="width:'+Math.max(0,Math.min(100,ow/A*100)).toFixed(1)+'%"></i></div>'}
+function ovLive(v){var b=$('ovBig');if(!b)return;var x=XV(),o=owed(),hd=shareCalc().held,c=parseFloat(v)||0,w=c+x.inv+x.recv-o-hd,pos=w>=0,q=$('ovPos');
+ b.textContent=f(w);b.className=pos?'p':'e';q.textContent=pos?'✓ You are positive':'⚠ You are negative';q.className=pos?'p':'e';$('ovCashV').textContent=f(c);$('ovBar').innerHTML=ovComp(c,x.inv,x.recv,o+hd)}
 function ovUI(){var el=$('ov');if(!el)return;if(S.cashOn===undefined||S.cashOn===null){S.cashOn=r2(balCalc());persist()}var a=document.activeElement;if(a&&el.contains(a)&&a.tagName=='INPUT')return;
- S.dn=S.dn||{};S.xm=S.xm||[];var W=wealth(),x=S.x||{},items=x.items||[],k=[],i;
+ S.dn=S.dn||{};S.xm=S.xm||[];S.shr=S.shr||{a:'Saida',b:'Amma',p:3};var SH=S.shr;if(SH.v!==24){SH.r=100;SH.x=100;SH.v=24}if(!SH.from){SH.from=td();persist()}var RN='Shop rent (Star Shop)',XN='Shop expenses (Star Shop)',W=wealth(),x=S.x||{},items=x.items||[],k=[],i;
  for(i=OVN-1;i>=0;i--)k.push(dkey(i));
- var P=function(d){return sum(S.p.filter(function(y){return y.dt==d}))},E=function(d){return sum(S.e.filter(function(y){return y.dt==d}))};
- var dsc=function(d){if(S.dn[d]!==undefined)return S.dn[d];var u=[];S.e.forEach(function(y){if(y.dt==d&&y.src!='adj'&&y.n&&u.indexOf(y.n)<0)u.push(y.n)});return u.join(', ')};
- var sp=k.slice(-7),mx=1;sp.forEach(function(d){mx=Math.max(mx,P(d),E(d))});
- var cw=340,ch=150,h=ch-34,sl=cw/sp.length,bw=Math.min(20,sl*.3),svg='<svg viewBox="0 0 '+cw+' '+ch+'" style="width:100%;display:block" role="img" aria-label="Profit and expense, last 7 days">';
- sp.forEach(function(d,j){var cx=j*sl+sl/2,p=Math.max(0,P(d))/mx*h,e=Math.max(0,E(d))/mx*h;
+ var START='';S.p.forEach(function(y){if(y.dt&&y.a>0&&(!START||y.dt<START))START=y.dt});S.e.forEach(function(y){if(y.dt&&(y.n==RN||y.n==XN)&&(!START||y.dt<START))START=y.dt});
+ var DY=function(d){var pa=S.p.filter(function(y){return y.dt==d}),ea=S.e.filter(function(y){return y.dt==d}),p=sum(pa),r=sum(ea.filter(function(y){return y.n==RN})),x=sum(ea.filter(function(y){return y.n==XN})),rec=!!START&&d>=START&&d<=td(),ar=rec&&!(r>0),ax=rec&&!(x>0);
+  if(ar)r=+SH.r||0;if(ax)x=+SH.x||0;var pu=p-r-x;return {p:p,r:r,x:x,ar:ar,ax:ax,pu:pu,sh:(d>=SH.from?pu*SH.p/100:0)}};
+ var dsc=function(d){if(S.dn[d]!==undefined)return S.dn[d];var u=[];S.e.forEach(function(y){if(y.dt==d&&y.src!='adj'&&y.n&&y.n!=RN&&y.n!=XN&&u.indexOf(y.n)<0)u.push(y.n)});return u.join(', ')};
+ var sp=k.slice(-7),mx=1;sp.forEach(function(d){var y=DY(d);mx=Math.max(mx,y.p,y.r+y.x)});
+ var cw=340,ch=150,h=ch-34,sl=cw/sp.length,bw=Math.min(20,sl*.3),svg='<svg viewBox="0 0 '+cw+' '+ch+'" style="width:100%;display:block" role="img" aria-label="Profit and rent plus expenses, last 7 days">';
+ sp.forEach(function(d,j){var y=DY(d),cx=j*sl+sl/2,p=Math.max(0,y.p)/mx*h,e=Math.max(0,y.r+y.x)/mx*h;
   svg+='<rect x="'+(cx-bw-1)+'" y="'+(8+h-p)+'" width="'+bw+'" height="'+p+'" rx="4" style="fill:var(--grn)"/><rect x="'+(cx+1)+'" y="'+(8+h-e)+'" width="'+bw+'" height="'+e+'" rx="4" style="fill:var(--red)"/><text x="'+cx+'" y="'+(ch-8)+'" text-anchor="middle" style="fill:var(--mut);font-size:10px">'+fday(d).toLocaleDateString('en-GB',{weekday:'short'})+'</text>'});
  svg+='</svg>';
- var rows=k.slice().reverse().map(function(d){var dt=fday(d),p=P(d),e=E(d);
+ var inp=function(v,col,fn,d,auto){return '<td style="width:74px"><input class="n" style="color:'+(auto?'var(--mut)':col)+(auto?';font-style:italic':'')+'" type="number" inputmode="decimal" value="'+(Math.round(v*100)/100)+'"'+(auto?' title="Automatic. Type a number to change it."':'')+' onchange="'+fn+'(\''+d+'\',this.value)"></td>'};
+ var rows=k.slice().reverse().map(function(d){var dt=fday(d),y=DY(d);
   return '<tr><td class="dd"><b>'+dt.toLocaleDateString('en-GB',{weekday:'long'})+'</b><span>'+dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'</span></td>'
-  +'<td style="width:78px"><input class="n" style="color:var(--grn)" type="number" inputmode="decimal" value="'+(Math.round(p*100)/100)+'" onchange="ovP(\''+d+'\',this.value)"></td>'
-  +'<td style="width:78px"><input class="n" style="color:var(--red)" type="number" inputmode="decimal" value="'+(Math.round(e*100)/100)+'" onchange="ovE(\''+d+'\',this.value)"></td>'
+  +inp(y.p,'var(--grn)','ovP',d,false)+inp(y.r,'var(--red)','ovR',d,y.ar)+inp(y.x,'var(--red)','ovX',d,y.ax)
+  +'<td class="n" style="font-weight:700">'+nf(y.pu)+'</td><td class="n">'+nf(y.sh)+'</td><td class="n">'+nf(y.sh)+'</td>'
   +'<td><input type="text" value="'+esc(dsc(d))+'" placeholder="Expense description" onchange="ovN(\''+d+'\',this.value)"></td></tr>'}).join('');
- var tp=sum(S.p.filter(function(y){return k.indexOf(y.dt)>=0})),te=sum(S.e.filter(function(y){return k.indexOf(y.dt)>=0}));
+ var tp=0,tr=0,tx=0,ts=0;k.forEach(function(d){var y=DY(d);tp+=y.p;tr+=y.r;tx+=y.x;ts+=y.sh});
+ var ds2={};if(START){var c0=fday(START),c1=fday(td());while(c0<=c1){ds2[ds(c0)]=1;c0.setDate(c0.getDate()+1)}}
+ var mo={};Object.keys(ds2).forEach(function(d){var y=DY(d),m=d.slice(0,7),o=mo[m]=mo[m]||{p:0,r:0,x:0,s:0};o.p+=y.p;o.r+=y.r;o.x+=y.x;o.s+=y.sh});
+ var mrows=Object.keys(mo).sort().reverse().slice(0,12).map(function(m){var o=mo[m],pu=o.p-o.r-o.x,s1=o.s;return '<tr><td class="dd"><b>'+new Date(m+'-01T00:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'})+'</b></td><td class="n" style="color:var(--grn)">'+nf(o.p)+'</td><td class="n" style="color:var(--red)">'+nf(o.r)+'</td><td class="n" style="color:var(--red)">'+nf(o.x)+'</td><td class="n" style="font-weight:700">'+nf(pu)+'</td><td class="n">'+nf(s1)+'</td><td class="n">'+nf(s1)+'</td><td class="n" style="font-weight:700;color:var(--grn)">'+nf(pu-2*s1)+'</td></tr>'}).join('');
  var ptd='padding-left:6px;font-size:14px';
  var owe=S.d.filter(function(d){return left(d)>0}).map(function(d){var sy=d.src=='debts';
   return '<tr><td>'+(sy?'<span style="'+ptd+';display:block">'+esc(d.n)+'</span>':'<input value="'+esc(d.n)+'" placeholder="Name" onchange="ovDn('+d.id+',this.value)">')+'</td><td style="width:92px">'+(sy?'<span class="n" style="display:block;text-align:right;font-weight:700;color:var(--red);padding-right:6px">'+nf(left(d))+'</span>':'<input class="n" style="color:var(--red)" type="number" inputmode="decimal" value="'+left(d)+'" onchange="ovDa('+d.id+',this.value)">')+'</td><td><span class="sy2">'+(sy?'Synced':'Mine')+'</span></td><td style="width:26px">'+(sy?'':'<button class="xx" onclick="ovDr('+d.id+')" aria-label="Remove">×</button>')+'</td></tr>'}).join('');
@@ -415,20 +424,38 @@ function ovUI(){var el=$('ov');if(!el)return;if(S.cashOn===undefined||S.cashOn==
  var pos=W.total>=0,th='<thead><tr><th>Name</th><th class="n">Amount</th><th>Source</th><th></th></tr></thead>';
  el.innerHTML='<div class="hero"><div class="heroEye"><span>✎ Cash on hand · you type it</span></div><input type="number" inputmode="decimal" value="'+(Math.round(W.cash*100)/100)+'" oninput="ovLive(this.value)" onchange="ovCash(this.value)" aria-label="Cash on hand, editable">'
  +'<div class="tiles"><div><i class="dt g"></i>Owed to me<b>'+nf(W.recv)+'</b></div><div><i class="dt r"></i>I owe<b>'+nf(W.owe)+'</b></div><div>Inventory<b>'+nf(W.inv)+'</b></div></div><div class="sy">Cash is only what you type. Overall wealth updates as you type'+(x.at?' · last synced data '+x.at:'')+'</div></div>'
- +'<div class="card"><h2>Overall wealth</h2><div id="ovBig" class="'+(pos?'p':'e')+'" style="font-size:30px;font-weight:800">'+f(W.total)+'</div><div id="ovPos" class="'+(pos?'p':'e')+'" style="margin:0 0 4px;font-size:13px">'+(pos?'✓ You are positive':'⚠ You are negative')+'</div><div id="ovBar">'+ovComp(W.cash,W.inv,W.recv,W.owe)+'</div>'
+ +'<div class="card"><h2>Overall wealth</h2><div id="ovBig" class="'+(pos?'p':'e')+'" style="font-size:30px;font-weight:800">'+f(W.total)+'</div><div id="ovPos" class="'+(pos?'p':'e')+'" style="margin:0 0 4px;font-size:13px">'+(pos?'✓ You are positive':'⚠ You are negative')+'</div><div id="ovBar">'+ovComp(W.cash,W.inv,W.recv,W.owe+W.held)+'</div>'
  +'<div class="wr"><span><i class="dt" style="background:var(--ac)"></i>Cash on hand</span><b id="ovCashV">'+f(W.cash)+'</b></div>'
  +'<div class="wr"><span><i class="dt" style="background:#f5b84b"></i>＋ Inventory · '+(x.invn||0)+' products</span><b class="p">'+f(W.inv)+'</b></div>'
  +'<div class="wr"><span><i class="dt g"></i>＋ Customers owe you</span><b class="p">'+f(W.recv)+'</b></div>'
- +'<div class="wr"><span><i class="dt r"></i>− You owe people</span><b class="e">'+f(W.owe)+'</b></div></div>'
+ +'<div class="wr"><span><i class="dt r"></i>− You owe people</span><b class="e">'+f(W.owe)+'</b></div>'
+ +'<div class="wr"><span><i class="dt r"></i>− Held for shareholders</span><b class="e">'+f(W.held)+'</b></div></div>'
  +'<div class="card"><h2>Inventory</h2><div class="mut2">View only · synced from the Debts app · counted in your wealth</div>'+(items.length?'<div class="ovs"><table class="ot" style="min-width:340px"><thead><tr><th>Product</th><th class="n">Qty</th><th class="n">Each</th><th class="n">Total</th></tr></thead><tbody>'+inv+'<tr class="tt"><td>Total</td><td></td><td></td><td class="n p">'+nf(W.inv)+'</td></tr></tbody></table></div>':'<div class="mut">No inventory synced yet. Open the Debts app on this web address or tap Sync now in History.</div>')+'</div>'
  +'<div class="card"><h2>Last 7 days</h2><div class="mut2" style="display:flex;gap:14px;margin-top:-6px"><span><i class="dt g"></i>Profit</span><span><i class="dt r"></i>Expense</span></div>'+svg+'</div>'
- +'<div class="card"><h2>Days</h2><div class="ovs"><table class="ot" style="min-width:420px"><thead><tr><th>Day</th><th class="n">Profit</th><th class="n">Expense</th><th>Expense description</th></tr></thead><tbody>'+rows+'<tr class="tt"><td>Total</td><td class="n" style="color:var(--grn)">'+nf(tp)+'</td><td class="n" style="color:var(--red)">'+nf(te)+'</td><td></td></tr></tbody></table></div></div>'
+ +'<div class="card"><h2>Days</h2><div class="ovs"><table class="ot" style="min-width:780px"><thead><tr><th>Day</th><th class="n">Profit</th><th class="n">Rent</th><th class="n">Expenses</th><th class="n">Pure profit</th><th class="n">'+esc(SH.a||'Name 1')+' '+SH.p+'%</th><th class="n">'+esc(SH.b||'Name 2')+' '+SH.p+'%</th><th>Expense description</th></tr></thead><tbody>'+rows+'<tr class="tt"><td>Total</td><td class="n" style="color:var(--grn)">'+nf(tp)+'</td><td class="n" style="color:var(--red)">'+nf(tr)+'</td><td class="n" style="color:var(--red)">'+nf(tx)+'</td><td class="n" style="font-weight:800">'+nf(tp-tr-tx)+'</td><td class="n">'+nf(ts)+'</td><td class="n">'+nf(ts)+'</td><td></td></tr></tbody></table></div></div>'
+ +'<div class="card"><h2>Shares from pure profit</h2><div class="mut2">Pure profit = profit − rent − expenses. These shares come out of the pure profit every day and every month.</div><div class="ovs"><table class="ot" style="min-width:300px"><thead><tr><th>Name</th><th class="n">Share %</th></tr></thead><tbody><tr><td><input value="'+esc(SH.a)+'" placeholder="Name 1" onchange="ovShr(\'a\',this.value)"></td><td style="width:90px" rowspan="2"><input class="n" type="number" inputmode="decimal" value="'+SH.p+'" onchange="ovShr(\'p\',this.value)"></td></tr><tr><td><input value="'+esc(SH.b)+'" placeholder="Name 2" onchange="ovShr(\'b\',this.value)"></td></tr></tbody></table></div>'
+ +'<div class="mut2" style="margin:12px 0 6px">Only Star Shop rent and expenses are deducted. If a day has none written, or is empty, these amounts are deducted automatically ('+((+SH.r||0)+(+SH.x||0))+' a day in total).</div><table class="ot"><tbody><tr><td style="padding-left:6px">Automatic rent per day</td><td style="width:90px"><input class="n" type="number" inputmode="decimal" value="'+SH.r+'" onchange="ovShr(\'r\',this.value)"></td></tr><tr><td style="padding-left:6px">Automatic expenses per day</td><td style="width:90px"><input class="n" type="number" inputmode="decimal" value="'+SH.x+'" onchange="ovShr(\'x\',this.value)"></td></tr><tr><td style="padding-left:6px">Count shares from</td><td style="width:140px"><input type="date" value="'+esc(SH.from)+'" onchange="ovFrom(this.value)"></td></tr></tbody></table><button onclick="arm(this,ovZero,\'Tap again to zero\')" style="width:100%;margin-top:10px">Zero the shares now</button><div class="mut2" style="margin:8px 0 0">Days before this date show 0 shares and earlier payments stop counting. Nothing is deleted.</div></div>'
+ +'<div class="card"><h2>Each month</h2><div class="ovs"><table class="ot" style="min-width:680px"><thead><tr><th>Month</th><th class="n">Profit</th><th class="n">Rent</th><th class="n">Expenses</th><th class="n">Pure profit</th><th class="n">'+esc(SH.a||'Name 1')+'</th><th class="n">'+esc(SH.b||'Name 2')+'</th><th class="n">Left for me</th></tr></thead><tbody>'+(mrows||'<tr><td colspan="8" class="mut">No data yet</td></tr>')+'</tbody></table></div></div>'
+ +(function(){var SC=shareCalc(),nm=[SH.a||'Name 1',SH.b||'Name 2'],opt=function(w){return '<option value="a"'+(w=='a'?' selected':'')+'>'+esc(nm[0])+'</option><option value="b"'+(w=='b'?' selected':'')+'>'+esc(nm[1])+'</option>'},
+  pr=(S.sp||[]).slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0}).map(function(y){return '<tr'+(y.d<SH.from?' class="old" title="Before the start date, not counted"':'')+'><td style="width:132px"><input type="date" value="'+esc(y.d)+'" onchange="ovSp('+y.id+',\'d\',this.value)"></td><td style="width:86px"><select onchange="ovSp('+y.id+',\'w\',this.value)">'+opt(y.w)+'</select></td><td style="width:84px"><input class="n" type="number" inputmode="decimal" value="'+(+y.a||0)+'" onchange="ovSp('+y.id+',\'a\',this.value)"></td><td><input value="'+esc(y.n||'')+'" placeholder="Description" onchange="ovSp('+y.id+',\'n\',this.value)"></td><td style="width:26px"><button class="xx" onclick="ovSpr('+y.id+')" aria-label="Remove">×</button></td></tr>'}).join('');
+  var lr=function(n,e,p,l){return '<tr><td style="padding-left:6px">'+esc(n)+'</td><td class="n">'+nf(e)+'</td><td class="n">'+nf(p)+'</td><td class="n" style="font-weight:800;color:var(--'+(l<0?'grn':'red')+')">'+nf(l)+'</td></tr>'};
+  return '<div class="card"><h2>Share payments</h2><div class="mut2">Money you give to the shareholders. The money still held for them is taken out of your overall wealth.</div><div class="ovs"><table class="ot" style="min-width:320px"><thead><tr><th>Name</th><th class="n">Earned</th><th class="n">Paid</th><th class="n">Left to give</th></tr></thead><tbody>'+lr(nm[0],SC.earn,SC.paidA,SC.leftA)+lr(nm[1],SC.earn,SC.paidB,SC.leftB)+'<tr class="tt"><td>Total</td><td class="n">'+nf(2*SC.earn)+'</td><td class="n">'+nf(SC.paidA+SC.paidB)+'</td><td class="n" style="color:var(--red)">'+nf(SC.held)+'</td></tr></tbody></table></div>'
+  +'<h2 style="margin:16px 0 8px;font-size:15px">Payments</h2><div class="ovs"><table class="ot" style="min-width:520px"><thead><tr><th>Date</th><th>Name</th><th class="n">Amount</th><th>Description</th><th></th></tr></thead><tbody>'+(pr||'<tr><td colspan="5" class="mut">No payments yet</td></tr>')+'</tbody></table></div><button onclick="ovSpAdd()" style="width:100%;margin-top:10px">+ Add payment</button></div>'})()
  +'<div class="card"><h2><i class="dt r"></i>People I owe</h2><div class="ovs"><table class="ot" style="min-width:300px">'+th+'<tbody>'+owe+'<tr class="tt"><td>Total</td><td class="n" style="color:var(--red)">'+nf(W.owe)+'</td><td></td><td></td></tr></tbody></table></div><button onclick="ovDadd()" style="width:100%;margin-top:10px">+ Add person</button></div>'
  +'<div class="card"><h2><i class="dt g"></i>People who owe me</h2><div class="ovs"><table class="ot" style="min-width:300px">'+th+'<tbody>'+rl+'<tr class="tt"><td>Total</td><td class="n" style="color:var(--grn)">'+nf(W.recv)+'</td><td></td><td></td></tr></tbody></table></div><button onclick="ovXadd()" style="width:100%;margin-top:10px">+ Add person</button></div>'
  +'<div class="mut" style="margin:0 2px 90px;font-size:12px">Rows marked Synced refresh from your other apps automatically. Rows you add yourself are fully editable.</div>'}
 function ovCash(v){var n=parseFloat(v);if(isNaN(n))return;S.cashOn=r2(n);save()}
 function ovP(d,v){var n=parseFloat(v);if(isNaN(n))return;touchSrc({src:'star',dt:d});var df=r2(n-sum(S.p.filter(function(y){return y.dt==d})));if(!df)return;S.p.push({id:uid(),a:df,dt:d,n:'Edit',src:'adj'});save()}
 function ovE(d,v){var n=parseFloat(v);if(isNaN(n))return;touchSrc({src:'star',dt:d});var df=r2(n-sum(S.e.filter(function(y){return y.dt==d})));if(!df)return;S.e.push({id:uid(),a:df,dt:d,n:'Edit',c:'Other',src:'adj'});save()}
+function ovShr(k,v){S.shr=S.shr||{a:'Saida',b:'Amma',p:3};S.shr[k]=(k=='p'||k=='r'||k=='x')?(parseFloat(v)||0):v;save()}
+function ovRX(d,v,nm){var n=parseFloat(v);if(isNaN(n))return;touchSrc({src:'star',dt:d});S.e=S.e.filter(function(y){return !(y.dt==d&&y.n==nm)});if(n>0)S.e.push({id:uid(),a:r2(n),dt:d,n:nm,c:'Shop'});save()}
+function ovR(d,v){ovRX(d,v,'Shop rent (Star Shop)')}
+function ovX(d,v){ovRX(d,v,'Shop expenses (Star Shop)')}
+function ovSpAdd(){S.sp=S.sp||[];S.sp.push({id:uid(),d:td(),w:'a',a:0,n:''});save()}
+function ovSp(id,f,v){(S.sp||[]).forEach(function(y){if(y.id==id)y[f]=(f=='a')?(parseFloat(v)||0):v});save()}
+function ovSpr(id){S.sp=(S.sp||[]).filter(function(y){return y.id!=id});save()}
+function ovFrom(v){if(!v)return;S.shr=S.shr||{};S.shr.from=v;save()}
+function ovZero(){S.shr=S.shr||{};S.shr.from=td();save()}
 function ovN(d,v){S.dn=S.dn||{};S.dn[d]=v;save()}
 function ovDadd(){S.d.push({id:uid(),n:'',a:0,pay:[],due:''});save();ovUI()}
 function ovDn(id,v){S.d.forEach(function(d){if(d.id==id)d.n=v});save()}
@@ -438,9 +465,16 @@ function ovXadd(){S.xm=S.xm||[];S.xm.push({id:uid(),n:'',a:0});save();ovUI()}
 function ovXn(id,v){S.xm.forEach(function(r){if(r.id==id)r.n=v});save()}
 function ovXa(id,v){var n=parseFloat(v)||0;S.xm.forEach(function(r){if(r.id==id)r.a=n});save()}
 function ovXr(id){S.xm=S.xm.filter(function(r){return r.id!=id});save()}
+function shareCalc(){var SH=S.shr||{a:'Saida',b:'Amma',p:3,r:100,x:100},RN='Shop rent (Star Shop)',XN='Shop expenses (Star Shop)',mp={},mr={},mx={},st='',fr=SH.from||td(),e=0,pd={a:0,b:0},R=SH.r===undefined?100:(+SH.r||0),X=SH.x===undefined?100:(+SH.x||0),pa=SH.p===undefined?3:(+SH.p||0);
+ S.p.forEach(function(y){if(!y.dt)return;mp[y.dt]=(mp[y.dt]||0)+y.a;if(y.a>0&&(!st||y.dt<st))st=y.dt});
+ S.e.forEach(function(y){if(!y.dt)return;if(y.n==RN){mr[y.dt]=(mr[y.dt]||0)+y.a;if(!st||y.dt<st)st=y.dt}else if(y.n==XN){mx[y.dt]=(mx[y.dt]||0)+y.a;if(!st||y.dt<st)st=y.dt}});
+ var s0=fr>st?fr:st;
+ if(st){var c=new Date(s0+'T00:00:00'),end=new Date(td()+'T00:00:00');while(c<=end){var d=ds(c),r=mr[d]>0?mr[d]:R,x=mx[d]>0?mx[d]:X;e+=((mp[d]||0)-r-x)*pa/100;c.setDate(c.getDate()+1)}}
+ (S.sp||[]).forEach(function(y){if(y.d>=fr&&pd[y.w]!==undefined)pd[y.w]+=+y.a||0});
+ return {earn:e,paidA:pd.a,paidB:pd.b,leftA:e-pd.a,leftB:e-pd.b,held:2*e-pd.a-pd.b}}
 function XV(){var x=S.x||{};return {inv:+x.inv||0,recv:(+x.recv||0)+sum(S.xm||[])}}
 function CASH(){return bal()}
-function wealth(){var x=XV(),c=CASH(),o=owed();return {cash:c,inv:x.inv,recv:x.recv,owe:o,total:c+x.inv+x.recv-o}}
+function wealth(){var x=XV(),c=CASH(),o=owed(),h=shareCalc().held;return {cash:c,inv:x.inv,recv:x.recv,owe:o,held:h,total:c+x.inv+x.recv-o-h}}
 function wlUI(){var el=$('wl');if(!el)return;var w=wealth(),x=S.x||{},has=x.inv!==undefined;
  var row=function(l,v,c,d,sub){return '<div class="it"><span>'+(d?'<i class="dt '+d+'"></i>':'')+l+(sub?'<div class="mut">'+sub+'</div>':'')+'</span><b class="'+c+'">'+(v===null?'—':f(v))+'</b></div>'};
  var pos=w.total>=0;
@@ -448,7 +482,7 @@ function wlUI(){var el=$('wl');if(!el)return;var w=wealth(),x=S.x||{},has=x.inv!
  +row('Cash on hand (available fund)',w.cash,w.cash<0?'e':'')
  +row('＋ Inventory',has?w.inv:null,'p','',has?(x.invn||0)+' products':'Not found yet. Open the Debts app on this web address or sign in under Connect other apps.')
  +row('＋ Customers owe you',w.recv,'p','g')
- +row('− You owe people',w.owe,'e','r')
+ +row('− You owe people',w.owe,'e','r')+(w.held?row('− Held for shareholders',w.held,'e','r'):'')
  +'<div class="it"><b>= Overall wealth</b><b class="'+(pos?'p':'e')+'">'+f(w.total)+'</b></div></div>'}
 function rows(dt){var ok=function(x){return (!dt||x.dt==dt)&&(dt||hit(x))};
  var a=S.p.filter(ok).map(function(x){return{k:'p',x:x}}).concat(S.f.filter(ok).map(function(x){return{k:'f',x:x}}),S.e.filter(ok).map(function(x){return{k:'e',x:x}}));
@@ -462,7 +496,7 @@ function render(){
  $('dl').innerHTML=S.d.length?S.d.map(function(d){var l=left(d);return '<div class="card"><div class="it" style="border:0;padding-top:0" onclick="selRow(this)"><b><i class="dt r"></i>'+esc(d.n)+'</b>'+(d.src=='debts'?' <span class="tg" style="color:var(--ac);border-color:var(--ac)">Debts app</span>':'')+'<button class="dl" onclick="event.stopPropagation();arm(this,function(){delD('+d.id+')})">🗑</button></div><div class="mut">Owed '+f(d.a)+(d.due?' · Due '+d.due+(l>0&&d.due<td()?' <span class="e">OVERDUE</span>':''):'')+' · Paid '+f(paid(d))+'</div><div class="bar" style="margin:8px 0"><i style="width:'+Math.min(100,paid(d)/d.a*100)+'%"></i></div>'+
   (l>0?'<b>Left: '+f(l)+'</b><div class="row" style="margin-top:8px"><input id="pay'+d.id+'" type="number" inputmode="decimal" placeholder="Pay amount"><button onclick="payD('+d.id+')">Pay</button></div>':'<b class="p">Fully paid ✓</b>')+'</div>'}).join(''):'<div class="card mut">No debts recorded.</div>';
  $('cn').value=S.car.n||'';$('cp').value=S.car.p||'';
- var dl=S.d.reduce(function(s,d){return s+left(d)},0),cp=S.car.p||0,need=dl+cp,xv=XV(),bw=CASH()+xv.inv+xv.recv,short=Math.max(0,need-bw);
+ var dl=S.d.reduce(function(s,d){return s+left(d)},0),cp=S.car.p||0,need=dl+cp,xv=XV(),bw=CASH()+xv.inv+xv.recv-shareCalc().held,short=Math.max(0,need-bw);
  var all=S.p.concat(S.e).map(function(x){return x.dt}).sort(),days=1;
  if(all.length){days=Math.min(30,Math.max(1,Math.round((new Date(t)-new Date(all[0]))/864e5)+1))}
  var from=new Date(Date.now()-29*864e5),fs=from.getFullYear()+'-'+String(from.getMonth()+1).padStart(2,'0')+'-'+String(from.getDate()).padStart(2,'0');
@@ -538,7 +572,7 @@ function extras(){
  chips();
  $('fc').innerHTML=['All'].concat(CATS).map(function(c){var on=(c=='All'&&!CF)||c==CF;return '<button type="button" class="ch'+(on?' on':'')+'" style="--c:'+(CC[c]||'#12b5d8')+'" onclick="CF=\''+(c=='All'?'':c)+'\';render()">'+c+'</button>'}).join('');
  $('fl').innerHTML=flow();$('dn2').innerHTML=donut();$('tr').innerHTML=trend(0);
- var ta=sum(S.d),cp0=S.car.p||0,tgt=ta+cp0,sv0=bal()+XV().inv+XV().recv;
+ var ta=sum(S.d),cp0=S.car.p||0,tgt=ta+cp0,sv0=bal()+XV().inv+XV().recv-shareCalc().held;
  $('cg').innerHTML=cp0?'<div class="mut">Saved so far (cash on hand + inventory + owed to you): <b>'+f(sv0)+'</b> of <b>'+f(tgt)+'</b> ('+Math.max(0,Math.round(sv0/tgt*100))+'%)<br>Target = all debts '+f(ta)+' + car '+f(cp0)+'</div>'+trend(tgt):'<div class="mut">Enter your car price above to see the target graph.</div>';
  var T6=['Record every purchase the same day, so nothing is forgotten.','Pick Shop, Home or Personal each time to see where money really goes.','Pay small debts first to clear them faster.','Connect Google Drive in History for automatic backups.','Check the Charts tab at the end of the month.','Set your car price to watch the target graph.'];
  $('tip').textContent='Tip: '+T6[Math.floor(Date.now()/864e5)%T6.length];

@@ -57,3 +57,32 @@ CASH ON HAND (version 20)
 - The first time you open version 20, it starts from your current available fund once, then it is only what you type.
 - Today's Available fund, Overall wealth, Free after debts and the car plan all follow this typed cash (version 21).
 - Adding an expense or fund on the Today tab no longer changes cash on hand by itself. Type the new cash number in Overview.
+
+PURE PROFIT AND SHARES (version 22, Overview tab)
+- Pure profit = profit - expenses, for every day and every month.
+- 3% of the pure profit is set aside for each of two names (Saida and Amma). Names and the percentage can be changed in the "Shares from pure profit" card.
+- The Days table shows Pure profit and both shares for each day. The "Each month" table shows profit, expense, pure profit, both shares and what is left for you.
+- A day or month with a loss has no shares. Shares do not change cash on hand, which is only what you type.
+
+PURE PROFIT RULE (version 23, Overview tab)
+- Pure profit = profit - Star Shop rent - Star Shop expenses. Only those two are deducted. Other expenses you enter in MoneyBook are not part of it.
+- If a day has no rent written in Star Shop, 200 is deducted automatically. The same for expenses. If a number is written, that number is deducted. The 200 amounts can be changed in the "Shares from pure profit" card.
+- The automatic amounts apply only to days that have a profit or a rent/expense record.
+- You can type over rent and expenses in the Days table. Automatic values show in grey italics. A day you edit stops being updated from Star Shop.
+- The two shares (3% each) come from the pure profit, for every day and every month.
+
+UPDATE (version 24)
+- The automatic deduction is now 100 for rent and 100 for expenses, so 200 a day in total.
+- An empty day also gets the automatic 200 deducted (pure profit for that day is then -200 and has no shares).
+- Days before your first Star Shop record are not counted. Future days are not counted.
+- A rent or expenses number written in Star Shop (or typed in the Days table) is used instead of the automatic 100.
+
+UPDATE (version 25)
+- Shares are now taken from every day's pure profit, including losses. An empty day (-200) gives each name -6 (3%), and the monthly shares add up the same way.
+
+SHARE PAYMENTS (version 26, Overview tab)
+- "Share payments" card: for each payment you give to Saida or Amma, add a row with date, name, amount and description. Rows are editable and can be removed.
+- The table above it shows, for each name, Earned (their 3% shares from the start date until today, minus days included), Paid, and Left to give (Earned - Paid). Overpaying shows a minus number.
+- The total Left to give is subtracted from Overall wealth (own row, red dot), the car plan and Saved so far. It is never part of your profit.
+- "Count shares from" date and "Zero the shares now" button (tap twice) are in the "Shares from pure profit" card. Days before the date show 0 shares and earlier payments stop counting. Nothing is deleted.
+- The start date is set to the day you first open this version.
