@@ -86,3 +86,13 @@ SHARE PAYMENTS (version 26, Overview tab)
 - The total Left to give is subtracted from Overall wealth (own row, red dot), the car plan and Saved so far. It is never part of your profit.
 - "Count shares from" date and "Zero the shares now" button (tap twice) are in the "Shares from pure profit" card. Days before the date show 0 shares and earlier payments stop counting. Nothing is deleted.
 - The start date is set to the day you first open this version.
+
+SEPARATE DATES FOR EACH NAME (version 27)
+- Saida and Amma each have their own "counts from" date and their own Zero button in the "Shares from pure profit" card.
+- Each name's shares in the Days and Each month tables, Earned, Paid and Left to give follow that name's own date. A payment dated before that name's date is not counted for that name.
+- Existing dates carry over to both names the first time you open this version.
+
+UPDATE (version 28)
+- The Zero buttons were removed. Each name keeps their own "counts from" date, and shares start from that date.
+- The "Each month" table now reads from the oldest month at the top to the newest at the bottom.
+- Left to give = Earned - Paid. Enter each payment you make in Share payments and the rest is what you still owe them.
